@@ -158,3 +158,33 @@ test("strictness: strict hold time only runs with good form", () => {
   const frame = run(strict, [...Array(100).fill(pose(hollow(10))), ...Array(100).fill(pose(hollow(25)))]);
   assert.ok(frame.bestHoldSeconds >= 2 && frame.bestHoldSeconds <= 4, String(frame.bestHoldSeconds));
 });
+
+// Frog stand from the side: straight arms, knees on the arms, feet lifted by feetLift.
+function frogStand(feetLift) {
+  return {
+    wrist: { x: 0.5, y: 0.9 },
+    elbow: { x: 0.5, y: 0.8 },
+    shoulder: { x: 0.5, y: 0.7 },
+    hip: { x: 0.6, y: 0.65 },
+    knee: { x: 0.56, y: 0.76 },
+    ankle: { x: 0.68, y: 0.9 - feetLift },
+  };
+}
+
+test("frog stand: feet resting on the floor are not a frog stand", () => {
+  const tracker = createTracker(getExercise("frog-stand-straight"));
+  assert.equal(tracker.update(pose(frogStand(0.02)), 0).inPosition, false);
+  assert.equal(tracker.update(pose(frogStand(0.12)), 33).inPosition, true);
+});
+
+test("hold time starts only once the position is steady", () => {
+  const tracker = createTracker(getExercise("frog-stand-straight"));
+  // Feet up for 0.4 s, then down: no time counted.
+  let frame = run(tracker, Array(12).fill(pose(frogStand(0.12))));
+  assert.equal(frame.bestHoldSeconds, 0);
+  run(tracker, [pose(frogStand(0))], 12 * 33);
+  // Feet up for 2 s: about 1.5 s count (the first 0.5 s only confirm the position).
+  frame = run(tracker, Array(61).fill(pose(frogStand(0.12))), 13 * 33);
+  assert.equal(frame.holdSeconds, 1);
+  assert.ok(tracker.summary().seconds >= 1);
+});

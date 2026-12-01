@@ -7,8 +7,9 @@ export const onHands = (p) => p.side.wrist.y > p.side.shoulder.y;
 export const hanging = (p) => p.side.wrist.y < p.side.shoulder.y;
 // Hands above the hips (levers below a bar)
 export const handsAboveHips = (p) => p.side.wrist.y < p.side.hip.y;
-// Feet higher than the hands (feet are off the floor in hand balances)
-export const feetUp = (p) => p.side.ankle.y < p.side.wrist.y;
+// Feet clearly higher than the hands (feet are off the floor in hand balances).
+// The margin keeps feet that rest on the floor from counting as lifted.
+export const feetUp = (p) => p.side.ankle.y < p.side.wrist.y - 0.05 * p.height;
 // Upside down: feet above hips above shoulders, hands on the floor
 export const upsideDown = (p) =>
   p.side.ankle.y < p.side.hip.y && p.side.hip.y < p.side.shoulder.y && onHands(p);

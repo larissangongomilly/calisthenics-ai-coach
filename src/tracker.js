@@ -21,6 +21,7 @@ export function adjustRep(rep, strictness) {
   return { ...rep, down: Math.min(down + EASY_DEPTH, start - 5) };
 }
 
+const SETTLE_MS = 500; // A hold only counts once the position is steady this long.
 const MAX_FRAME_GAP_MS = 250; // Longer gaps (lag, pause) do not count as hold time.
 const ERROR_SHARE = 10; // Show an error in the summary if it happened in >= 10% of frames.
 
@@ -54,10 +55,12 @@ export function createTracker(exercise, { strictness = "normal" } = {}) {
   let holdMs = 0;
   let bestHoldMs = 0;
   let lastTime = null;
+  let positionSince = null;
   const failedFrames = {};
 
   function leavePosition() {
     lastTime = null;
+    positionSince = null;
     holdMs = 0;
   }
 
@@ -90,7 +93,9 @@ export function createTracker(exercise, { strictness = "normal" } = {}) {
       }
 
       if (isHold) {
-        if (lastTime !== null && (goodForm || !isStrict)) {
+        positionSince ??= now;
+        const settled = now - positionSince >= SETTLE_MS;
+        if (settled && lastTime !== null && (goodForm || !isStrict)) {
           holdMs += Math.min(now - lastTime, MAX_FRAME_GAP_MS);
           bestHoldMs = Math.max(bestHoldMs, holdMs);
         }
