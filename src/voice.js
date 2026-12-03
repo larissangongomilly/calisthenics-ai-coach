@@ -1,7 +1,7 @@
 // Spoken coaching cues with the browser's speech synthesis.
 let lastSpokenAt = 0;
 const COOLDOWN_MS = 4000;
-const RATE = 0.85; // a little slower than normal, easier to follow while training
+const RATE = 0.92; // a touch slower than normal, easier to follow while training
 let enabled = true;
 let voice = null;
 
