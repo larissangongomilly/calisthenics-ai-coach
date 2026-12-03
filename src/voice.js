@@ -7,7 +7,7 @@ let voice = null;
 
 // Higher is better. Many browsers list robotic "compact" or novelty voices
 // first, so prefer the natural sounding ones where they exist.
-const GOOD_NAMES = ["premium", "enhanced", "natural", "neural", "siri", "google us english", "samantha", "ava", "allison", "zoe", "karen", "daniel", "google uk english"];
+const GOOD_NAMES = ["premium", "enhanced", "natural", "neural", "google us english", "samantha", "ava", "allison", "zoe", "karen", "daniel", "google uk english"];
 const BAD_NAMES = ["compact", "eloquence", "novelty", "whisper", "bells", "bubbles", "cellos", "zarvox", "trinoids", "boing", "bad news", "good news", "jester", "organ", "superstar", "wobble", "albert", "fred", "junior", "ralph", "kathy", "rocko", "grandma", "grandpa", "reed", "sandy", "shelley", "flo", "eddy"];
 
 export function scoreVoice(candidate) {
@@ -56,13 +56,18 @@ export function setVoiceOptions(options) {
   }
 }
 
-export function speak(text, { priority = false } = {}) {
+// onStart / onEnd are optional callbacks, for example to show that the coach is talking.
+export function speak(text, { priority = false, onStart, onEnd } = {}) {
   if (!enabled || !window.speechSynthesis) {
     return true;
   }
   const now = Date.now();
   if (priority) {
-    window.speechSynthesis.cancel();
+    // Only cancel when something is talking: on iPhones a cancel right
+    // before speak() can swallow the new sentence.
+    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+      window.speechSynthesis.cancel();
+    }
   } else {
     if (now - lastSpokenAt < COOLDOWN_MS) return false;
     if (window.speechSynthesis.speaking) return false;
@@ -72,6 +77,11 @@ export function speak(text, { priority = false } = {}) {
   if (voice) utterance.voice = voice;
   utterance.lang = voice?.lang ?? "en-US";
   utterance.rate = RATE;
+  if (onStart) utterance.addEventListener("start", onStart);
+  if (onEnd) {
+    utterance.addEventListener("end", onEnd);
+    utterance.addEventListener("error", onEnd);
+  }
   // No volume here: the phone's own volume buttons decide.
   window.speechSynthesis.speak(utterance);
   lastSpokenAt = now;

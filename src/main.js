@@ -102,6 +102,7 @@ const closeSettingsButton = $("#close-settings");
 const settingControls = document.querySelectorAll("#settings-screen [data-setting]");
 const strictnessNote = $("#strictness-note");
 const testVoiceButton = $("#test-voice");
+const voiceNote = $("#voice-note");
 const resetGuidesButton = $("#reset-guides");
 const resetSafetyButton = $("#reset-safety");
 const helpSaved = $("#help-saved");
@@ -509,8 +510,8 @@ function renderSettings() {
     }
   }
   strictnessNote.textContent = STRICTNESS_TEXT[settings.strictness];
-  testVoiceButton.disabled = !settings.voice;
   helpSaved.hidden = true;
+  voiceNote.hidden = true;
 }
 
 function changeSettings(changes) {
@@ -1386,8 +1387,37 @@ for (const control of settingControls) {
     });
   }
 }
+// Shows that the button worked, and a hint when no sound starts.
 testVoiceButton.addEventListener("click", () => {
-  speak(userName ? `Hi ${userName}. Ready when you are.` : "Ready when you are.", { priority: true });
+  voiceNote.hidden = true;
+  if (!settings.voice) {
+    voiceNote.textContent = "Spoken coaching is off. Turn it on above to hear the coach.";
+    voiceNote.hidden = false;
+    return;
+  }
+  if (!window.speechSynthesis) {
+    voiceNote.textContent = "This browser cannot speak. Try Safari or Chrome.";
+    voiceNote.hidden = false;
+    return;
+  }
+  let started = false;
+  testVoiceButton.textContent = "Speaking…";
+  const done = () => {
+    testVoiceButton.textContent = "Test voice";
+  };
+  setTimeout(() => {
+    if (started) return;
+    done();
+    voiceNote.textContent = "No sound? Turn off silent mode and turn the volume up, then try again.";
+    voiceNote.hidden = false;
+  }, 2500);
+  speak(userName ? `Hi ${userName}. Ready when you are.` : "Ready when you are.", {
+    priority: true,
+    onStart: () => {
+      started = true;
+    },
+    onEnd: done,
+  });
 });
 resetGuidesButton.addEventListener("click", () => forget(GUIDE_SEEN_KEY));
 resetSafetyButton.addEventListener("click", () => forget(SAFETY_KEY));
