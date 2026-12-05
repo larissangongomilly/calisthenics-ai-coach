@@ -784,6 +784,8 @@ function showSetLabel() {
   setLabel.textContent = workout && workout.sets > 1 ? `Set ${workout.currentSet} of ${workout.sets}` : "";
 }
 
+const secondsWords = (n) => `${n} ${n === 1 ? "second" : "seconds"}`;
+
 function describeAmount(result) {
   if (exercise.measure === "hold") {
     return `${result.seconds} s`;
@@ -811,7 +813,8 @@ function startRest(result) {
   restNext.textContent = `Next: set ${workout.currentSet} of ${workout.sets}`;
   restLast.textContent = `Set ${workout.finishedSets}: ${describeAmount(result)} · ${result.score}% form`;
   setTrainingState("rest");
-  speak(`Set ${workout.finishedSets} done. ${describeAmount(result).replace(" s", " seconds")}. Rest ${describeRest(seconds)}.`, {
+  const spokenAmount = exercise.measure === "hold" ? secondsWords(result.seconds) : describeAmount(result);
+  speak(`Set ${workout.finishedSets} done. ${spokenAmount}. Rest ${describeRest(seconds)}.`, {
     priority: true,
   });
   tickRest();
@@ -1297,12 +1300,13 @@ function showWorkoutResults() {
   }
 
   showScreen("results");
+  // Short sentences, so each one has a recording (see scripts/voice-lines.mjs).
   const amount = isHold
-    ? `Best hold ${summary.bestSeconds} seconds.`
-    : `${summary.totalReps} ${many ? "reps in total" : "reps"}.`;
+    ? `Best hold. ${secondsWords(summary.bestSeconds)}.`
+    : `${many ? "In total. " : ""}${summary.totalReps} ${summary.totalReps === 1 ? "rep" : "reps"}.`;
   const completedText = summary.news === "completed" ? " Skill completed. Well done." : "";
   speak(
-    `${many ? "Workout" : "Set"} finished. ${amount} ${many ? "Average form" : "Form score"} ${summary.averageScore} percent.${completedText}`,
+    `${many ? "Workout" : "Set"} finished. ${amount} ${many ? "Average form." : "Form score."} ${summary.averageScore} percent.${completedText}`,
     { priority: true }
   );
   workout = null;
@@ -1411,7 +1415,7 @@ testVoiceButton.addEventListener("click", () => {
     voiceNote.textContent = "No sound? Turn off silent mode and turn the volume up, then try again.";
     voiceNote.hidden = false;
   }, 2500);
-  speak(userName ? `Hi ${userName}. Ready when you are.` : "Ready when you are.", {
+  speak("Ready when you are.", {
     priority: true,
     onStart: () => {
       started = true;

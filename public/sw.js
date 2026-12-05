@@ -2,7 +2,8 @@
 // pose model on the device, so it is only downloaded once.
 //
 // - Pages: network first (always the newest version), cache as fallback.
-// - Built files (/assets/, names contain a hash) and the MediaPipe files from
+// - Built files (/assets/, names contain a hash), the recorded voice lines
+//   (/voice/*.m4a, named by a hash of their text) and the MediaPipe files from
 //   the CDN: cache first, they never change under the same address.
 // - Everything else from this site (icons, manifest): network first.
 const CACHE = "coach-v1";
@@ -68,7 +69,9 @@ self.addEventListener("fetch", (event) => {
   } else if (CDN_HOSTS.includes(url.hostname)) {
     event.respondWith(cacheFirst(request));
   } else if (url.origin === scope.origin) {
-    const isBuiltFile = url.pathname.startsWith(`${scope.pathname}assets/`);
+    const isBuiltFile =
+      url.pathname.startsWith(`${scope.pathname}assets/`) ||
+      (url.pathname.startsWith(`${scope.pathname}voice/`) && url.pathname.endsWith(".m4a"));
     event.respondWith(isBuiltFile ? cacheFirst(request) : networkFirst(request));
   }
 });

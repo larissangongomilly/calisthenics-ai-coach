@@ -83,6 +83,8 @@ Open the address that Vite shows (usually `http://localhost:5173`) and allow cam
 
 **Production build:** `npm run build` creates the app in `dist/`. The live demo is hosted on Cloudflare Pages (build command `npm run build`, output folder `dist`) and deployed on every push to `main`.
 
+**Coach voice:** the recordings in `public/voice/` come from `scripts/make-voice.py` (setup steps at the top of the file). When you change or add a spoken sentence, run it again: it records only the new lines. `npm test` fails while a line has no recording.
+
 **App icon:** `node scripts/make-icon.mjs` writes the icon SVGs to `public/icons/`. The PNG sizes were made from them on macOS (`qlmanage -t -s 512`, then `sips -z`).
 
 **Tip:** Place the camera so your whole body is visible. Most skills need a side view; each skill card tells you how to film.
@@ -90,10 +92,11 @@ Open the address that Vite shows (usually `http://localhost:5173`) and allow cam
 ## Tech stack
 - **Frontend:** Vite and plain JavaScript (ES modules), no framework; mobile-first CSS with dark and light themes built on CSS variables
 - **Pose detection:** [MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker), running fully on the device
-- **Voice and device:** Web Speech API for the spoken coach, Screen Wake Lock, vibration
+- **Voice:** the coach's lines are recorded once with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open-weight text-to-speech model (Apache 2.0), in two voices, and played with the Web Audio API; anything without a recording falls back to the Web Speech API
+- **Device:** Screen Wake Lock, vibration
 - **Charts and figures:** hand-written SVG (no chart library)
 - **Account (optional):** [Supabase](https://supabase.com) in the EU: email code sign-in, Postgres with row level security, in-app account deletion
-- **Tests:** Node's built-in test runner, 71 tests
+- **Tests:** Node's built-in test runner, 82 tests
 - **Hosting:** Cloudflare Pages
 
 ## How it works

@@ -8,6 +8,7 @@ export const COUNTDOWNS = [0, 3, 5, 10]; // seconds before a set starts
 export const SETUP_MODES = ["first", "always", "never"]; // when the guided setup runs
 export const STRICTNESS = ["easy", "normal", "strict"]; // how strict reps and holds are judged
 export const COACH_TALK = ["full", "counts"]; // form tips and counts, or counts only
+export const COACH_VOICES = ["heart", "michael"]; // recorded voices (see scripts/make-voice.py)
 export const APPEARANCES = ["system", "dark", "light"]; // follow the phone, or always dark or light
 
 export const DEFAULT_SETTINGS = Object.freeze({
@@ -26,6 +27,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // Coach
   voice: true, // spoken coaching on or off (the phone sets the volume)
   coachTalk: "full",
+  coachVoice: "heart",
   vibration: true,
 });
 
@@ -48,6 +50,7 @@ export function cleanSettings(raw) {
     mirror: bool(data.mirror, d.mirror),
     voice: bool(data.voice, d.voice),
     coachTalk: oneOf(COACH_TALK, data.coachTalk, d.coachTalk),
+    coachVoice: oneOf(COACH_VOICES, data.coachVoice, d.coachVoice),
     vibration: bool(data.vibration, d.vibration),
   };
 }
