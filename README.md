@@ -1,10 +1,10 @@
 # Calisthenics AI Coach
 
-An AI coach that watches your calisthenics form through the camera and gives you **live spoken feedback** while you train. It counts reps, times holds, scores your form and guides you along a skill path from your first push-up to elite skills.
+An AI coach that watches your form through the camera and **talks you through every rep, live**. It counts reps, times holds, scores your form and guides you along a skill path from your first push-up to elite skills.
 
-It runs in the browser. There is nothing to install, and **no images or video leave your device**.
-
-**Live demo:** [calisthenics-ai-coach.pages.dev](https://calisthenics-ai-coach.pages.dev) (best on a phone; allow camera access to train).
+- **Try it:** [calisthenics-ai-coach.pages.dev](https://calisthenics-ai-coach.pages.dev) (best on a phone, allow camera access)
+- **Private:** the camera image is analyzed on your device. **No images or video ever leave it.**
+- **Web and iOS:** runs in the browser, and as an iOS app with training reminders
 
 <p>
   <img src="docs/screenshots/welcome.jpg" alt="Welcome screen asking for your name" width="200" />
@@ -26,47 +26,61 @@ It runs in the browser. There is nothing to install, and **no images or video le
 
 <sub>Screenshots from the iOS app with generated sample data for a user called Alex after 11 weeks of training. The app itself has no sample data.</sub>
 
+## Contents
+[Features](#features) · [Status](#status) · [Getting started](#getting-started) · [How it works](#how-it-works) · [Limitations](#limitations) · [Safety](#safety) · [About](#about) · [License](#license)
+
 ## Features
-- **Mobile app layout:** welcome screen with your name, a **Home** tab with your path, a **Training** tab (workouts with the skills you can do, and all skills) and a **Profile** tab, switched with a bottom tab bar
-- **Works offline** once loaded
-- **iOS app** (Capacitor, for personal use so far): everything inside the app, works without internet, with **training reminders** on chosen weekdays and time (skipped on days you already trained). See [docs/ios-app.md](docs/ios-app.md)
-- **Workouts with sets and rest:** set your own number of sets (1 to 10) and rest time (15 seconds to 10 minutes, default 3 sets with 1:30 rest); a spoken countdown runs between sets and the next set starts by itself, so you never have to walk to the phone. The screen stays on during the workout
-- **Training plans:** sessions of 10, 15, 20, 30 or 60 minutes with warm-up, skill practice, strength and stretching, made from your unlocked skills and your equipment. A "Today" card on Home shows the next session and how many you did this week; exercises with the same camera view follow each other, and the coach says where to place the phone. With a goal skill, Home shows the way there ("3 of 7 steps") and every session practices the next step. **Focus training** builds a session for one skill only (for example the handstand) from the steps on the way to it. A skill unlocks early once its steps before are completed. Home has two modes: **Path** (step by step through the levels) and **My skills** (up to 3 followed skills with their own way and focus training); both use the same progress. The **Training** tab has workouts of 10 to 60 minutes with warm-up, the skills you can already do (80 % of your best set, short rests) and stretching. See [docs/training-plans.md](docs/training-plans.md)
-- **Stats tab:** sets per week split by level, a training calendar that shows the date and the highest level trained each day, a progress curve per skill with its goal, and personal bests
-- **Guided setup for every skill:** the coach talks you into the starting position step by step, from placing the camera to the first hold
-- **Profile:** photo, current level, overview (skills completed, week streak, training days, total reps), and optional body data (the goal is set on Home; badges are removed for now)
-- **Optional account:** sign in with a 6-digit email code (no password) to keep your progress safe and use it on several devices. Progress from all devices is merged, so nothing gets lost. Account data is stored by Supabase in the EU (Frankfurt). The app works fully without an account
-- **Dark and light mode:** "Graphite and lime" and "Light and lime", following the phone or fixed in the settings
-- **Settings:**
-  - Appearance: system, dark or light
-  - Training: countdown before each set (off, 3, 5 or 10 s, default 5), guided setup (first time, always or never), strictness (easy, normal or strict)
-  - Camera: front or back (also switchable while filming), body lines on the video, mirror the front camera
-  - Coach: voice on/off (the phone sets the volume), counts and form tips or counts only, vibration
-  - Reminders (iOS app only): on/off, weekdays and time
-  - Help and data: show guides and the safety notice again, reset progress
-- **Times as minutes:seconds** everywhere (for example 1:30)
-- **Live voice and visual feedback** during the exercise (not after it), with a calm, encouraging tone
-- **Pose detection in the browser** with MediaPipe: the camera image is analyzed on your device and never uploaded
-- **Rep counting and hold timer**, including partial reps that do not reach the full range
-- **Form score and summary** after each set, with the most common errors
-- **Skill path** with 7 levels and 56 skills, from the classic push-up to the iron cross, shown as a road of outline figures in each pose, colored in steps of lime by level
-- **Free choice of skills** in the Training tab under "All skills" (search and level filter), with a safety hint when a skill belongs to a level you have not unlocked yet
+
+### Coach
+- **Live feedback while you train**, spoken and on screen, in a calm and encouraging tone
+- **Rep counting and hold timer**, including partial reps that miss the full range
+- **Form score and summary** after each set, with your most common errors
+- **Guided setup:** the coach talks you into the starting position, from placing the camera to the first hold
+- **Hands-free sets:** choose sets (1 to 10) and rest (15 s to 10 min); a spoken countdown starts the next set by itself, and the screen stays on
+
+### Training
+- **Skill path:** 7 levels and 56 skills, from the push-up to the iron cross, drawn as a road of outline figures. A level opens when the one before is done (a skill opens early once its steps before are done); locked skills can't be started
+- **Two Home modes:**
+  - **Path:** step by step through the levels, with a goal skill and your way to it ("3 of 7 steps")
+  - **My skills:** up to 3 goals you follow, each with its own way there
+- **Only real goals to pick:** goals are end skills like the pull-up, elbow lever or free handstand. Steps on the way (tucked, assisted, wall, one-leg …) are trained on the way, not picked
+- **Training plans:** sessions of 10 to 60 minutes with warm-up, skill practice, strength and stretching, made from your unlocked skills and your equipment. **Focus training** builds a session for one skill
+- **Training tab:** quick workouts with the skills you can already do, and a list of all skills with search and level filter
 - **Coach warning** for high-risk skills (hefesto, iron cross, one-arm muscle-up, maltese, victorian)
-- **Progress and weekly streak**, saved on your device and optionally synced with an account
-- **Pause and resume** (the camera turns fully off while paused)
-- **Sample data for screenshots:** on the dev server (`npm run dev`), open the app with `?demo` to see a sample user. Everything stays in memory and nothing syncs. The live app and the iOS app have no sample data
+
+### Progress
+- **Stats:** sets per week by level, a training calendar, a progress curve per skill and personal bests
+- **Profile:** photo, level, skills completed, week streak, training days, total reps and optional body data
+- **Optional account:** sign in with a 6-digit email code (no password) to sync between devices. Data is stored by Supabase in the EU (Frankfurt). The app works fully without an account
+
+### App
+- **iOS app** (Capacitor, installed from Xcode): everything built in, works without internet, **training reminders** on chosen weekdays and time, skipped on days you already trained. See [docs/ios-app.md](docs/ios-app.md)
+- **Works offline** once loaded, also on the web
+- **Dark and light mode** ("Graphite and lime" and "Light and lime"), following the phone or fixed
+
+<details>
+<summary><b>All settings</b></summary>
+
+- **Appearance:** system, dark or light
+- **Training:** countdown before each set (off, 3, 5 or 10 s), guided setup (first time, always or never), strictness (easy, normal or strict)
+- **Camera:** front or back (also while filming), body lines on the video, mirror the front camera
+- **Coach:** voice on/off, counts and form tips or counts only, vibration
+- **Reminders** (iOS app): on/off, weekdays and time
+- **Help and data:** show guides and the safety notice again, reset progress
+
+</details>
 
 ## Status
 | Part | State |
 |------|-------|
-| Push-up | Tested rules (side view): plank check, knee push-ups ignored, hip sag and high hips, depth |
-| All other 55 skills | **Beta**: rules follow the [technique guide](docs/technique-guide.md) but are **not tested with real people yet** |
-| Skill path, progress, streak, stats | Working, stored on the device |
-| Optional account and sync | Built (Supabase, EU); needs a Supabase project to run |
-| iOS app with reminders | Built (Capacitor), runs in the simulator; installed from Xcode, not in the App Store |
-| Android app, App Store release | Planned |
+| Push-up | Tested (side view): plank check, knee push-ups ignored, hip sag, high hips, depth |
+| Other 55 skills | **Beta:** rules follow the [technique guide](docs/technique-guide.md), not tested with real people yet |
+| Skill path, plans, stats | Working, stored on the device |
+| Account and sync | Built (Supabase, EU), needs a Supabase project to run |
+| iOS app with reminders | Built, installed from Xcode (not in the App Store) |
+| Android, App Store release | Planned |
 
-## How to run
+## Getting started
 You need [Node.js](https://nodejs.org/) 20 or newer.
 
 ```bash
@@ -76,62 +90,64 @@ npm install
 npm run dev
 ```
 
-Open the address that Vite shows (usually `http://localhost:5173`) and allow camera access. The camera only works on `localhost` or over HTTPS.
+Open the address Vite shows (usually `http://localhost:5173`) and allow camera access.
 
-**Test on your phone (same Wi-Fi):** run `npm run dev:phone` and open the `Network` address it prints (for example `https://192.168.0.10:5173`) on your phone. The dev server uses a self-signed certificate, so the browser shows a security warning once; accept it to continue. HTTPS is needed because browsers only allow the camera on secure pages.
+| Command | What it does |
+|---------|--------------|
+| `npm run dev` | Dev server on your computer |
+| `npm run dev:phone` | Dev server for your phone on the same Wi-Fi (HTTPS, accept the certificate warning once) |
+| `npm test` | 116 automated tests (Node's test runner, no extra packages) |
+| `npm run build` | Web build in `dist/`; Cloudflare Pages deploys it on every push to `main` |
+| `npm run build:app` | iOS build, then open `ios/App/App.xcodeproj` in Xcode ([guide](docs/ios-app.md)) |
 
-**Tests:** `npm test` runs the automated tests (Node's built-in test runner, no extra packages). They cover progress and streak rules, level unlocking, the camera rules with simulated poses, the guided setup, the figures, settings, stats, badges, training plans, reminders and the account sync (merging progress from several devices).
+The camera only works on `localhost` or over HTTPS. Place the phone so your whole body is visible; each skill card says how to film.
 
-**Accounts (optional):** without the two variables below the app runs fully offline and hides the account section.
+<details>
+<summary><b>Set up accounts (optional)</b></summary>
 
-1. Create a Supabase project (region: Frankfurt) and run [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql) in its SQL editor. It creates one table with row level security (every user can only read and change their own row) and a `delete_account()` function for in-app account deletion.
+Without these steps the app runs fully offline and hides the account section.
+
+1. Create a Supabase project (region: Frankfurt) and run [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql) in its SQL editor. It creates one table with row level security (every user only reads and changes their own row) and a `delete_account()` function for in-app account deletion.
 2. In Authentication → Emails, add `{{ .Token }}` to the "Magic Link" and "Confirm signup" templates, so the email contains the 6-digit code.
-3. Copy `.env.example` to `.env.local` and fill in the project URL and anon key (Project Settings → API). For the hosted version, add the same two variables in the Cloudflare Pages settings.
+3. Copy `.env.example` to `.env.local` and fill in the project URL and anon key (Project Settings → API). For the website, add the same two variables in the Cloudflare Pages settings.
 
-**Production build:** `npm run build` creates the app in `dist/`. The live demo is hosted on Cloudflare Pages (build command `npm run build`, output folder `dist`) and deployed on every push to `main`.
+</details>
 
-**Coach voice:** the recordings in `public/voice/` come from `scripts/make-voice.py` (setup steps at the top of the file). When you change or add a spoken sentence, run it again: it records only the new lines. `npm test` fails while a line has no recording.
+<details>
+<summary><b>Voice, icon and sample data</b></summary>
 
-**iOS app:** `npm run build:app`, then open `ios/App/App.xcodeproj` in Xcode. See [docs/ios-app.md](docs/ios-app.md).
+- **Coach voice:** the recordings in `public/voice/` come from `scripts/make-voice.py` (setup at the top of the file). After changing a spoken sentence, run it again; it records only new lines. `npm test` fails while a line has no recording.
+- **App icon:** `node scripts/make-icon.mjs` writes the SVGs to `public/icons/`. The PNG sizes were made on macOS (`qlmanage -t -s 512`, then `sips -z`).
+- **Sample data:** on the dev server, open the app with `?demo` to see a sample user (used for the screenshots). Nothing is saved or synced. The live app and the iOS app have no sample data.
 
-**App icon:** `node scripts/make-icon.mjs` writes the icon SVGs to `public/icons/`. The PNG sizes were made from them on macOS (`qlmanage -t -s 512`, then `sips -z`).
-
-**Tip:** Place the camera so your whole body is visible. Most skills need a side view; each skill card tells you how to film.
-
-## Tech stack
-- **Frontend:** Vite and plain JavaScript (ES modules), no framework; mobile-first CSS with dark and light themes built on CSS variables
-- **iOS app:** [Capacitor](https://capacitorjs.com) with the local notifications plugin
-- **Pose detection:** [MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker), running fully on the device
-- **Voice:** the coach's lines are recorded once with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open-weight text-to-speech model (Apache 2.0), in two voices, and played with the Web Audio API; anything without a recording falls back to the Web Speech API
-- **Device:** Screen Wake Lock, vibration
-- **Charts and figures:** hand-written SVG (no chart library)
-- **Account (optional):** [Supabase](https://supabase.com) in the EU: email code sign-in, Postgres with row level security, in-app account deletion
-- **Tests:** Node's built-in test runner, 115 tests
-- **Hosting:** Cloudflare Pages
+</details>
 
 ## How it works
-1. **MediaPipe Pose Landmarker** finds 33 body points in every video frame.
+1. **MediaPipe Pose Landmarker** finds 33 body points in every video frame, on the device.
 2. `src/pose.js` turns them into joint angles (elbow, hip, knee, body line, tilt).
 3. `src/exercises.js` holds the rules for each skill: starting position, form checks, rep or hold logic.
 4. `src/tracker.js` runs those rules during a set and builds the summary.
-5. Feedback is spoken with the browser's speech synthesis.
+5. The coach speaks with recorded lines; anything without a recording uses the built-in voice.
 
-Docs:
+**Tech stack:** Vite and plain JavaScript (no framework) · mobile-first CSS with themes on CSS variables · [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) · voice recorded with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) and played with Web Audio · hand-written SVG charts and figures · [Capacitor](https://capacitorjs.com) for iOS · optional [Supabase](https://supabase.com) (EU) · Cloudflare Pages
+
+**Docs:**
 - [Product decisions](docs/decisions.md)
-- [Push-up form](docs/pushup-form.md)
 - [Skill path, progress and streak rules](docs/skill-path.md)
+- [Training plans](docs/training-plans.md)
 - [Technique guide for all skills](docs/technique-guide.md)
+- [Push-up form](docs/pushup-form.md)
+- [iOS app](docs/ios-app.md)
 
 ## Limitations
-- **Beta rules:** Only the push-up has been tested. The feedback for all other skills may be wrong.
-- **One camera, 2D only:** The app cannot see depth, muscle tension, hand pressure or whether your lower back touches the floor. It also cannot tell whether you face up or down (for example front lever vs. back lever).
-- **Visibility:** Feedback stops when joints are hidden. Loose clothing, low light or a cut-off body make detection worse.
-- **Wake lock:** Keeping the screen on needs a recent browser (iOS 16.4+, current Chrome). On older ones, set the auto-lock time of the phone higher while training.
-- **Local progress:** Without an account, progress lives in your browser. It is lost if you clear your browser data or switch device. With an account, it is synced.
-- **Reset with several devices:** "Reset all progress" also clears the account, but another signed-in device still has its own copy and adds it back on its next sync.
-- **Levels and criteria are preliminary** and not reviewed by calisthenics experts.
-- English only for now.
-- **Web app for now:** it is designed to become an App Store and Play Store app later, but today it runs in the browser.
+- **Beta rules:** only the push-up is tested. Feedback for other skills may be wrong.
+- **One camera, 2D only:** no depth, muscle tension or hand pressure. It can't tell whether you face up or down (front lever vs. back lever).
+- **Visibility:** feedback stops when joints are hidden. Loose clothes, low light or a cut-off body make it worse.
+- **Screen on:** needs a recent browser (iOS 16.4+, current Chrome). On older ones, set the phone's auto-lock higher.
+- **Local progress:** without an account, progress is lost when you clear browser data or switch devices.
+- **Reset with several devices:** another signed-in device keeps its copy and adds it back on its next sync.
+- **Preliminary content:** levels and criteria are not reviewed by calisthenics experts.
+- **English only** for now.
 
 ## Safety
 This app gives **general guidance only. It does not replace a coach, trainer or doctor.**
@@ -144,7 +160,7 @@ This is my own project. **The idea and every product decision come from me:**
 - **Training content:** the 7 levels, the 56 skills, their order, goals and safety warnings
 - **Design:** the app layout, the outline figures, the colors (dark and light mode) and the logo
 - **Privacy:** pose detection only on the device, no video upload, body data never leaves the phone, an optional account in the EU with in-app deletion
-- **Product details:** settings and defaults, stats, badges, the demo mode, and what the coach says and when
+- **Product details:** settings and defaults, stats, badges, the sample data for screenshots, and what the coach says and when
 
 I wrote the requirements, reviewed every change, tested the app on my own devices and decided what goes in. The code was written with AI assistance (Claude).
 
