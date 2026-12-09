@@ -11,12 +11,12 @@ It runs in the browser. There is nothing to install, and **no images or video le
   &nbsp;
   <img src="docs/screenshots/home.jpg" alt="Home tab with the skill path: completed skills, the next skill marked START and locked skills below" width="200" />
   &nbsp;
-  <img src="docs/screenshots/skills.jpg" alt="Skills tab with search, level filter and all skills" width="200" />
+  <img src="docs/screenshots/skills.jpg" alt="Skills tab with search, level filter and all skills (now the Training tab)" width="200" />
 </p>
 <p>
   <img src="docs/screenshots/stats.jpg" alt="Stats tab with sets per week split by level and a training calendar" width="200" />
   &nbsp;
-  <img src="docs/screenshots/profile.jpg" alt="Profile with level, overview numbers, goal skill and badges" width="200" />
+  <img src="docs/screenshots/profile.jpg" alt="Profile with level and overview numbers (older screenshot with goal skill and badges)" width="200" />
   &nbsp;
   <img src="docs/screenshots/light.jpg" alt="Home tab in light mode" width="200" />
 </p>
@@ -24,13 +24,13 @@ It runs in the browser. There is nothing to install, and **no images or video le
 <sub>Screenshots show generated sample data for a user called Alex after 11 weeks of training.</sub>
 
 ## Features
-- **Mobile app layout:** welcome screen with your name, a **Home** tab with your path, a **Skills** tab for free training and a **Profile** tab, switched with a bottom tab bar
+- **Mobile app layout:** welcome screen with your name, a **Home** tab with your path, a **Training** tab (workouts with the skills you can do, and all skills) and a **Profile** tab, switched with a bottom tab bar
 - **Works offline** once loaded (a native App Store and Play Store version is planned)
 - **Workouts with sets and rest:** set your own number of sets (1 to 10) and rest time (15 seconds to 10 minutes, default 3 sets with 1:30 rest); a spoken countdown runs between sets and the next set starts by itself, so you never have to walk to the phone. The screen stays on during the workout
-- **Training plans:** sessions of 10, 15, 20, 30 or 60 minutes with warm-up, skill practice, strength and stretching, made from your unlocked skills and your equipment. A "Today" card on Home shows the next session and how many you did this week; exercises with the same camera view follow each other, and the coach says where to place the phone. With a goal skill, Home shows the way there ("3 of 7 steps") and every session practices the next step. **Focus training** builds a session for one skill only (for example the handstand) from the steps on the way to it. A skill unlocks early once its steps before are completed. Home has two modes: **Path** (step by step through the levels) and **My skills** (up to 3 followed skills with their own way and focus training); both use the same progress. See [docs/training-plans.md](docs/training-plans.md)
+- **Training plans:** sessions of 10, 15, 20, 30 or 60 minutes with warm-up, skill practice, strength and stretching, made from your unlocked skills and your equipment. A "Today" card on Home shows the next session and how many you did this week; exercises with the same camera view follow each other, and the coach says where to place the phone. With a goal skill, Home shows the way there ("3 of 7 steps") and every session practices the next step. **Focus training** builds a session for one skill only (for example the handstand) from the steps on the way to it. A skill unlocks early once its steps before are completed. Home has two modes: **Path** (step by step through the levels) and **My skills** (up to 3 followed skills with their own way and focus training); both use the same progress. The **Training** tab has workouts of 10 to 60 minutes with warm-up, the skills you can already do (80 % of your best set, short rests) and stretching. See [docs/training-plans.md](docs/training-plans.md)
 - **Stats tab:** sets per week split by level, a training calendar that shows the date and the highest level trained each day, a progress curve per skill with its goal, and personal bests
 - **Guided setup for every skill:** the coach talks you into the starting position step by step, from placing the camera to the first hold
-- **Profile:** photo, current level, overview (skills completed, week streak, training days, total reps), a goal skill with the way there, badges, and optional body data
+- **Profile:** photo, current level, overview (skills completed, week streak, training days, total reps), and optional body data (the goal is set on Home; badges are removed for now)
 - **Optional account:** sign in with a 6-digit email code (no password) to keep your progress safe and use it on several devices. Progress from all devices is merged, so nothing gets lost. Account data is stored by Supabase in the EU (Frankfurt). The app works fully without an account
 - **Dark and light mode:** "Graphite and lime" and "Light and lime", following the phone or fixed in the settings
 - **Settings:**
@@ -45,7 +45,7 @@ It runs in the browser. There is nothing to install, and **no images or video le
 - **Rep counting and hold timer**, including partial reps that do not reach the full range
 - **Form score and summary** after each set, with the most common errors
 - **Skill path** with 7 levels and 56 skills, from the classic push-up to the iron cross, shown as a road of outline figures in each pose, colored in steps of lime by level
-- **Free choice of skills** in the Skills tab (search and level filter), with a safety hint when a skill belongs to a level you have not unlocked yet
+- **Free choice of skills** in the Training tab under "All skills" (search and level filter), with a safety hint when a skill belongs to a level you have not unlocked yet
 - **Coach warning** for high-risk skills (hefesto, iron cross, one-arm muscle-up, maltese, victorian)
 - **Progress and weekly streak**, saved on your device and optionally synced with an account
 - **Pause and resume** (the camera turns fully off while paused)
@@ -56,7 +56,7 @@ It runs in the browser. There is nothing to install, and **no images or video le
 |------|-------|
 | Push-up | Tested rules (side view): plank check, knee push-ups ignored, hip sag and high hips, depth |
 | All other 55 skills | **Beta**: rules follow the [technique guide](docs/technique-guide.md) but are **not tested with real people yet** |
-| Skill path, progress, streak, stats, badges | Working, stored on the device |
+| Skill path, progress, streak, stats | Working, stored on the device |
 | Optional account and sync | Built (Supabase, EU); needs a Supabase project to run |
 | Native App Store and Play Store app | Planned (Capacitor) |
 
@@ -97,7 +97,7 @@ Open the address that Vite shows (usually `http://localhost:5173`) and allow cam
 - **Device:** Screen Wake Lock, vibration
 - **Charts and figures:** hand-written SVG (no chart library)
 - **Account (optional):** [Supabase](https://supabase.com) in the EU: email code sign-in, Postgres with row level security, in-app account deletion
-- **Tests:** Node's built-in test runner, 108 tests
+- **Tests:** Node's built-in test runner, 110 tests
 - **Hosting:** Cloudflare Pages
 
 ## How it works

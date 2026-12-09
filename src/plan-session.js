@@ -9,7 +9,7 @@ import { cameraSentence } from "./setups.js";
 import { getSkill } from "./skills.js";
 import { formatClock } from "./workout.js";
 
-const BLOCK_NAMES = { warmup: "Warm-up", skill: "Skill practice", support: "Support", strength: "Strength", stretch: "Stretching" };
+const BLOCK_NAMES = { warmup: "Warm-up", skill: "Skill practice", support: "Support", workout: "Workout", strength: "Strength", stretch: "Stretching" };
 const FIRST_SETUP_SECONDS = 20; // time to place the phone before the first camera exercise
 const AFTER_DRILL_SECONDS = 15;
 

@@ -87,3 +87,13 @@ Home has a switch at the top. The choice is a setting (`homeMode`, synced with t
 - **My skills** (training by skill): up to 3 followed skills, each with its own way there (dots, next step), "Train" (focus training) and "Remove". The "Today" card suggests a focus session for the followed skill whose way was trained the longest time ago (`suggestedSkill` in `src/my-skills.js`); skills that need missing equipment are left out.
 - Skills are added with "Add a skill" on Home or "Add to my skills" in any skill sheet. The goal of the path becomes the first followed skill when the user opens "My skills" for the first time.
 - **One progress for both modes:** every set is saved once (progress.js) and counts everywhere: path, My skills, stats, streak and badges. Switching the mode only changes the view, so nothing is lost or needs to be copied.
+
+## Training tab: workouts with the skills you can do
+The bottom tab "Training" (before: "Skills") is for getting sweaty, not for learning. Learning happens on Home (Path and My skills).
+
+- **Workout:** pick 10, 15, 20, 30 or 60 minutes (default: the plan's minutes). Warm-up, then the skills the user has **completed**, then stretching. Built by `buildWorkout` in `src/plan.js`.
+- **Exercises:** push, pull, core, legs and balance in turn, the hardest first, grouped by camera view. Equipment from the plan settings.
+- **Target:** 80 % of the best set, at least the skill's goal. **Rests** are shorter than in the plan: 30 s (up to 15 min), 45 s (up to 30 min), 60 s.
+- **Beginners** (fewer than 3 completed skills) get the easiest open skills too, so there is always something to train; the card says so.
+- Workouts count for the week.
+- **All skills:** the search and the level filter stay below the workout card, to train any single skill.

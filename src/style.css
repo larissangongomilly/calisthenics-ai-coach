@@ -2148,3 +2148,17 @@ body.is-demo .app {
   font-size: 14px;
   line-height: 1.45;
 }
+
+/* ---------- Training tab ---------- */
+.workout-start {
+  margin-top: 8px;
+}
+
+.workout-minutes {
+  margin-top: 12px;
+}
+
+.all-skills-title {
+  margin-top: 28px;
+}
+

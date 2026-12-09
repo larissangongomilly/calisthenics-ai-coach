@@ -11,7 +11,7 @@ import { describeStreak, getStreak } from "./streak.js";
 import { isSkillUnlocked } from "./path.js";
 import { CAMERA_VIEWS, SKILLS, getSkill } from "./skills.js";
 import { BODY_LIMITS, MAX_FOLLOWED, cleanName, initials, loadDetails, loadName, saveName, updateDetails } from "./profile.js";
-import { currentLevel, getBadges, goalProgress } from "./badges.js";
+import { currentLevel } from "./badges.js";
 import { getSkillColors, renderFigure } from "./figures.js";
 import { DEFAULT_SETTINGS, guideStartsOn, loadSettings, updateSettings } from "./settings.js";
 import { applyTheme, watchSystemTheme } from "./theme.js";
@@ -22,7 +22,7 @@ import { resetCloudProgress } from "./cloud.js";
 import { loadSyncState, markChanged, saveSyncState, toCloudProfile } from "./sync.js";
 import { overview } from "./stats.js";
 import { fillSkillSheet, renderLevelChips, renderRoad, renderSkillList } from "./views.js";
-import { buildFocusSession, buildSession, canFocus, focusBlocker, loadPlan, savePlan, sessionsThisWeek } from "./plan.js";
+import { buildFocusSession, buildSession, buildWorkout, canFocus, estimateMinutes, focusBlocker, loadPlan, savePlan, sessionsThisWeek } from "./plan.js";
 import { createPlanSession, describeTarget } from "./plan-session.js";
 import { goalPath } from "./goal-path.js";
 import { suggestedSkill, toggleFollow } from "./my-skills.js";
@@ -85,14 +85,6 @@ const profileParts = {
   name: $("#profile-display-name"),
   level: $("#profile-level"),
   tiles: $("#profile-tiles"),
-  goalSelect: $("#goal-skill"),
-  goalBox: $("#goal-box"),
-  goalFigure: $("#goal-figure"),
-  goalText: $("#goal-text"),
-  goalFill: $("#goal-bar-fill"),
-  goalNote: $("#goal-note"),
-  badgeList: $("#badge-list"),
-  badgeCount: $("#badge-count"),
   height: $("#body-height"),
   weight: $("#body-weight"),
   year: $("#body-year"),
@@ -236,6 +228,14 @@ const homeParts = {
   todayStart: $("#focus-today-start"),
   todayChange: $("#focus-today-change"),
 };
+const sweatParts = {
+  minutes: $("#workout-minutes"),
+  text: $("#workout-text"),
+  note: $("#workout-note"),
+  start: $("#workout-start"),
+  change: $("#workout-change"),
+};
+let workoutMinutes = null; // chosen on the Training tab, else the plan's minutes
 const followDialog = $("#follow-dialog");
 const followSelect = $("#follow-select");
 const sheetFocusNote = $("#sheet-focus-note");
@@ -389,7 +389,34 @@ function changeHomeMode(mode) {
   window.scrollTo(0, 0);
 }
 
+// Training tab: a workout with the skills the user can already do.
+function renderWorkout() {
+  const plan = loadPlan();
+  const minutes = workoutMinutes ?? plan.minutes;
+  for (const button of sweatParts.minutes.querySelectorAll("[data-value]")) {
+    const active = Number(button.dataset.value) === minutes;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("role", "radio");
+    button.setAttribute("aria-checked", String(active));
+  }
+  const session = buildWorkout(loadProgress(), plan, minutes);
+  const names = session.items.filter((item) => item.type === "skill").map((item) => getSkill(item.id).name);
+  sweatParts.text.textContent = names.join(" · ");
+  sweatParts.note.textContent = session.beginner
+    ? "You can't do 3 skills yet, so the easiest open skills are part of it."
+    : `About ${estimateMinutes(session)} min · ${names.length} ${names.length === 1 ? "exercise" : "exercises"} you can do`;
+}
+
+async function startWorkout() {
+  if (!loadPlan().ready && !(await openPlanDialog())) {
+    return;
+  }
+  const plan = loadPlan();
+  planSession.open(buildWorkout(loadProgress(), plan, workoutMinutes ?? plan.minutes));
+}
+
 function renderSkills() {
+  renderWorkout();
   renderLevelChips(levelFilter, skillFilter.level, (level) => {
     skillFilter = { ...skillFilter, level };
     renderSkills();
@@ -686,7 +713,7 @@ const planSession = createPlanSession(planParts, {
     stopEverything();
     allowScreenOff();
     workout = null;
-    showTab("home");
+    showTab(activeTab);
   },
 });
 
@@ -723,52 +750,6 @@ function renderAvatar() {
   removePhoto.hidden = !details.photo;
 }
 
-function renderGoal(progress) {
-  const { goalSelect, goalBox, goalFigure, goalText, goalFill, goalNote } = profileParts;
-  if (goalSelect.options.length === 0) {
-    const none = new Option("Choose a skill you are working toward", "");
-    goalSelect.append(none, ...SKILLS.map((skill) => new Option(`Level ${skill.level} · ${skill.name}`, skill.id)));
-  }
-  goalSelect.value = details.goalSkill;
-  const goal = details.goalSkill ? goalProgress(progress, details.goalSkill) : null;
-  goalBox.hidden = !goal;
-  if (!goal) {
-    return;
-  }
-  const colors = getSkillColors(goal.skill.id);
-  goalFigure.innerHTML = renderFigure(goal.skill.id, goal.completed ? colors.done : colors.bright, "var(--surface)");
-  goalFill.style.width = `${Math.round((goal.done / goal.total) * 100)}%`;
-  goalFill.style.background = colors.bright;
-  if (goal.completed) {
-    goalText.textContent = `${goal.skill.name} completed!`;
-    goalNote.textContent = "Pick your next goal.";
-  } else {
-    goalText.textContent = `${goal.done} of ${goal.total} steps on the way`;
-    goalNote.textContent =
-      goal.remaining === 1 ? "Only the goal skill itself is left." : `${goal.remaining} steps to go, including the goal.`;
-  }
-}
-
-function renderBadges(progress) {
-  const badges = getBadges(progress);
-  const earned = badges.filter((badge) => badge.earned).length;
-  profileParts.badgeCount.textContent = `${earned} of ${badges.length}`;
-  profileParts.badgeList.replaceChildren(
-    ...badges.map((badge) => {
-      const item = document.createElement("li");
-      item.className = `badge${badge.earned ? " is-earned" : ""}`;
-      if (badge.level) {
-        item.style.setProperty("--badge-color", getLevelColor(badge.level));
-      }
-      item.innerHTML = `<span class="badge-icon" aria-hidden="true"></span><span class="badge-name"></span><span class="badge-text"></span>`;
-      item.querySelector(".badge-icon").textContent = badge.earned ? "★" : "☆";
-      item.querySelector(".badge-name").textContent = badge.name;
-      item.querySelector(".badge-text").textContent = badge.earned ? "Earned" : badge.text;
-      return item;
-    })
-  );
-}
-
 function getLevelColor(level) {
   const skill = SKILLS.find((s) => s.level === level);
   return skill ? getSkillColors(skill.id).bright : "";
@@ -802,8 +783,6 @@ function renderProfile() {
     })
   );
 
-  renderGoal(progress);
-  renderBadges(progress);
 
   profileName.value = userName;
   profileParts.height.value = details.heightCm ?? "";
@@ -1762,6 +1741,18 @@ homeParts.todayStart.addEventListener("click", () => {
   if (homeParts.today.dataset.skill) startFocus(homeParts.today.dataset.skill);
 });
 homeParts.todayChange.addEventListener("click", openPlanDialog);
+sweatParts.minutes.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-value]");
+  if (button) {
+    workoutMinutes = Number(button.dataset.value);
+    renderWorkout();
+  }
+});
+sweatParts.start.addEventListener("click", startWorkout);
+sweatParts.change.addEventListener("click", async () => {
+  await openPlanDialog();
+  renderWorkout();
+});
 for (const key of ["minutes", "daysPerWeek"]) {
   planChoices[key].addEventListener("click", (event) => {
     const button = event.target.closest("[data-value]");
@@ -1827,10 +1818,6 @@ profileParts.avatarInput.addEventListener("change", changePhoto);
 profileParts.removePhoto.addEventListener("click", () => {
   changeDetails({ photo: "" });
   renderAvatar();
-});
-profileParts.goalSelect.addEventListener("change", () => {
-  changeDetails({ goalSkill: profileParts.goalSelect.value });
-  renderGoal(loadProgress());
 });
 openSettingsButton.addEventListener("click", showSettings);
 closeSettingsButton.addEventListener("click", () => showTab("profile"));

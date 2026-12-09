@@ -148,10 +148,29 @@
       <section id="skills-screen" class="screen tab-screen" hidden>
         <header class="app-bar">
           <div>
-            <p class="app-bar-hello">Free training</p>
-            <h1 class="app-bar-title">Skills</h1>
+            <p class="app-bar-hello">With what you can do</p>
+            <h1 class="app-bar-title">Training</h1>
           </div>
         </header>
+        <div id="workout-card" class="today-card workout-start">
+          <p class="today-label">Workout</p>
+          <h2 class="today-title">Get sweaty</h2>
+          <p class="today-text">Warm-up, the skills you can already do and stretching. Shorter rests than in your plan.</p>
+          <div class="segmented workout-minutes" id="workout-minutes" role="radiogroup" aria-label="Minutes">
+            <button type="button" class="chip" data-value="10">10</button>
+            <button type="button" class="chip" data-value="15">15</button>
+            <button type="button" class="chip" data-value="20">20</button>
+            <button type="button" class="chip" data-value="30">30</button>
+            <button type="button" class="chip" data-value="60">60</button>
+          </div>
+          <p id="workout-text" class="today-text"></p>
+          <p id="workout-note" class="today-week"></p>
+          <div class="today-actions">
+            <button id="workout-start" type="button" class="button button-primary">Start</button>
+            <button id="workout-change" type="button" class="button button-secondary">Equipment</button>
+          </div>
+        </div>
+        <h2 class="settings-title all-skills-title">All skills</h2>
         <input
           id="skill-search"
           class="text-input search-input"
@@ -203,7 +222,7 @@
         </div>
       </section>
 
-      <!-- Profile: overview, goal, badges, about you -->
+      <!-- Profile: overview, account, about you (the goal is set on Home; badges are removed for now) -->
       <section id="profile-screen" class="screen tab-screen" hidden>
         <header class="app-bar">
           <div>
@@ -228,22 +247,6 @@
         <button id="remove-photo" type="button" class="link-button" hidden>Remove photo</button>
 
         <div id="profile-tiles" class="stats-tiles"></div>
-
-        <h2 class="settings-title">Your goal skill</h2>
-        <div class="settings-card goal-card">
-          <select id="goal-skill" class="text-input select-input" aria-label="Goal skill"></select>
-          <div id="goal-box" class="goal-box" hidden>
-            <div id="goal-figure" class="goal-figure"></div>
-            <div>
-              <p id="goal-text" class="goal-text"></p>
-              <div class="goal-bar"><span id="goal-bar-fill"></span></div>
-              <p id="goal-note" class="settings-note"></p>
-            </div>
-          </div>
-        </div>
-
-        <h2 class="settings-title">Badges <span id="badge-count" class="title-count"></span></h2>
-        <ul id="badge-list" class="badge-list"></ul>
 
         <div id="account-section" hidden>
           <h2 class="settings-title">Account</h2>
@@ -584,14 +587,15 @@
           </svg>
           <span>Home</span>
         </button>
-        <button class="tab" data-tab="skills" aria-label="Skills">
+        <button class="tab" data-tab="skills" aria-label="Training">
           <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-            <rect x="4" y="4" width="7" height="7" rx="2" fill="currentColor" />
-            <rect x="13" y="4" width="7" height="7" rx="2" fill="currentColor" />
-            <rect x="4" y="13" width="7" height="7" rx="2" fill="currentColor" />
-            <rect x="13" y="13" width="7" height="7" rx="2" fill="currentColor" />
+            <rect x="2" y="8" width="4" height="8" rx="1.5" fill="currentColor" />
+            <rect x="18" y="8" width="4" height="8" rx="1.5" fill="currentColor" />
+            <rect x="6" y="5.5" width="3.5" height="13" rx="1.5" fill="currentColor" />
+            <rect x="14.5" y="5.5" width="3.5" height="13" rx="1.5" fill="currentColor" />
+            <rect x="9.5" y="10.8" width="5" height="2.4" rx="1" fill="currentColor" />
           </svg>
-          <span>Skills</span>
+          <span>Training</span>
         </button>
         <button class="tab" data-tab="stats" aria-label="Stats">
           <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
