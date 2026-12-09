@@ -81,6 +81,7 @@ Each skill sheet shows the goal, on how many days it was reached, best reps or h
 - A level is completed when **all skills of the level** are completed.
 - Completing a level unlocks the next level.
 - Level 1 is always unlocked.
+- A skill added to a level later (for example the headstands, added on 2026-12-09) does not lock the next level again for users who had completed all the other skills of the level before that day.
 
 ### Free choice
 - Users can follow the path in the app's order (easy → hard) or pick any skill freely.

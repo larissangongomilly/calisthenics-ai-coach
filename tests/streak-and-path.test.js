@@ -34,8 +34,8 @@ test("streak text", () => {
   assert.match(describeStreak({ weeks: 4, practicedThisWeek: false }), /keep it/);
 });
 
-function completed(ids) {
-  const entry = { completedAt: "2026-11-23T10:00:00Z", lastPracticedAt: "x", bestReps: 5, bestSeconds: 0, bestScore: 90 };
+function completed(ids, completedAt = "2026-11-23T10:00:00Z") {
+  const entry = { completedAt, lastPracticedAt: "x", bestReps: 5, bestSeconds: 0, bestScore: 90 };
   return { ...createEmptyProgress(), skills: Object.fromEntries(ids.map((id) => [id, entry])) };
 }
 
@@ -65,4 +65,14 @@ test("levels cannot be skipped", () => {
   assert.equal(path[2].unlocked, false);
   assert.equal(isLevelUnlocked(createEmptyProgress(), 1), true);
   assert.equal(isLevelUnlocked(createEmptyProgress(), 3), false);
+});
+
+test("a skill added later does not lock a level that was already passed", () => {
+  const level1 = getSkillsForLevel(1).filter((s) => !s.addedAt).map((s) => s.id);
+  const before = completed(level1, "2026-11-01T10:00:00.000Z");
+  assert.equal(getSkillPath(before)[1].unlocked, true, "completed before the headstands were added");
+  assert.equal(getSkillPath(before)[0].completed, false, "the new skill still shows as open");
+
+  const after = completed(level1, "2026-12-10T10:00:00.000Z");
+  assert.equal(getSkillPath(after)[1].unlocked, false, "completed after: the new skill is needed too");
 });

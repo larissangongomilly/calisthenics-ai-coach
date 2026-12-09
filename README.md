@@ -43,7 +43,7 @@ It runs in the browser. There is nothing to install, and **no images or video le
 - **Pose detection in the browser** with MediaPipe: the camera image is analyzed on your device and never uploaded
 - **Rep counting and hold timer**, including partial reps that do not reach the full range
 - **Form score and summary** after each set, with the most common errors
-- **Skill path** with 7 levels and 51 skills, from the classic push-up to the iron cross, shown as a road of outline figures in each pose, colored in steps of lime by level
+- **Skill path** with 7 levels and 56 skills, from the classic push-up to the iron cross, shown as a road of outline figures in each pose, colored in steps of lime by level
 - **Free choice of skills** in the Skills tab (search and level filter), with a safety hint when a skill belongs to a level you have not unlocked yet
 - **Coach warning** for high-risk skills (hefesto, iron cross, one-arm muscle-up, maltese, victorian)
 - **Progress and weekly streak**, saved on your device and optionally synced with an account
@@ -54,7 +54,7 @@ It runs in the browser. There is nothing to install, and **no images or video le
 | Part | State |
 |------|-------|
 | Push-up | Tested rules (side view): plank check, knee push-ups ignored, hip sag and high hips, depth |
-| All other 50 skills | **Beta**: rules follow the [technique guide](docs/technique-guide.md) but are **not tested with real people yet** |
+| All other 55 skills | **Beta**: rules follow the [technique guide](docs/technique-guide.md) but are **not tested with real people yet** |
 | Skill path, progress, streak, stats, badges | Working, stored on the device |
 | Optional account and sync | Built (Supabase, EU); needs a Supabase project to run |
 | Native App Store and Play Store app | Planned (Capacitor) |
@@ -96,7 +96,7 @@ Open the address that Vite shows (usually `http://localhost:5173`) and allow cam
 - **Device:** Screen Wake Lock, vibration
 - **Charts and figures:** hand-written SVG (no chart library)
 - **Account (optional):** [Supabase](https://supabase.com) in the EU: email code sign-in, Postgres with row level security, in-app account deletion
-- **Tests:** Node's built-in test runner, 82 tests
+- **Tests:** Node's built-in test runner, 85 tests
 - **Hosting:** Cloudflare Pages
 
 ## How it works
@@ -131,7 +131,7 @@ Warm up first, use a stable surface or bar, and stop right away if you feel pain
 This is my own project. **The idea and every product decision come from me:**
 
 - **Concept:** a coach that gives live feedback during the exercise, not after it, and a skill path from the first push-up to elite skills
-- **Training content:** the 7 levels, the 51 skills, their order, goals and safety warnings
+- **Training content:** the 7 levels, the 56 skills, their order, goals and safety warnings
 - **Design:** the app layout, the outline figures, the colors (dark and light mode) and the logo
 - **Privacy:** pose detection only on the device, no video upload, body data never leaves the phone, an optional account in the EU with in-app deletion
 - **Product details:** settings and defaults, stats, badges, the demo mode, and what the coach says and when

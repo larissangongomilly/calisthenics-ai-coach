@@ -188,3 +188,34 @@ test("hold time starts only once the position is steady", () => {
   assert.equal(frame.holdSeconds, 1);
   assert.ok(tracker.summary().seconds >= 1);
 });
+
+// Headstands from the side: head down, hips over the shoulders.
+const TRIPOD = {
+  wrist: { x: 0.6, y: 0.9 },
+  elbow: { x: 0.6, y: 0.78 },
+  shoulder: { x: 0.48, y: 0.78 },
+  hip: { x: 0.48, y: 0.5 },
+  knee: { x: 0.48, y: 0.35 },
+  ankle: { x: 0.48, y: 0.2 },
+};
+const FOREARM = { ...TRIPOD, shoulder: { x: 0.48, y: 0.72 }, elbow: { x: 0.56, y: 0.9 }, wrist: { x: 0.44, y: 0.9 } };
+const TUCKED_TRIPOD = { ...TRIPOD, knee: { x: 0.6, y: 0.45 }, ankle: { x: 0.56, y: 0.6 } };
+
+test("headstands: tripod, forearm and tucked are told apart from a handstand", () => {
+  const tripod = createTracker(getExercise("tripod-headstand"));
+  assert.equal(tripod.update(pose(TRIPOD), 0).state, "good");
+  assert.equal(tripod.update(pose(handstand()), 33).inPosition, false, "straight arms are a handstand");
+
+  const forearm = createTracker(getExercise("forearm-headstand"));
+  assert.equal(forearm.update(pose(FOREARM), 0).state, "good");
+  assert.equal(forearm.update(pose(TRIPOD), 33).inPosition, false, "hands, not forearms, on the floor");
+
+  const tucked = createTracker(getExercise("tuck-tripod-headstand"));
+  assert.equal(tucked.update(pose(TUCKED_TRIPOD), 0).state, "good");
+});
+
+test("headstand to handstand counts the push from head to hands", () => {
+  const tracker = createTracker(getExercise("headstand-to-handstand"));
+  const frame = run(tracker, [...Array(5).fill(pose(TRIPOD)), ...Array(5).fill(pose(handstand())), ...Array(5).fill(pose(TRIPOD))]);
+  assert.equal(frame.reps, 1);
+});

@@ -21,16 +21,19 @@ export const RULES = {
 // Estimates, not reviewed by experts. Two-sided skills count both sides together.
 export const GOALS = {
   // Level 1
-  "push-up": 5, "inverted-row": 8, "hollow-body-hold": 30, "crow-pose": 10,
+  "push-up": 5, "inverted-row": 8, "hollow-body-hold": 30, "tuck-tripod-headstand": 15, "crow-pose": 10,
   // Level 2
   "elbow-lever-assisted": 15, "hanging-knee-raise": 8, "tuck-l-sit": 15, "pike-push-up": 5,
   "wall-handstand": 30, "frog-stand-straight": 10, "pull-up": 5, "bar-dip": 5,
+  "tripod-headstand": 30, "forearm-headstand": 30,
   // Level 3
   "tuck-dragon-flag": 5, "tuck-back-lever": 10, "elbow-lever": 10, "l-sit": 10,
   "archer-push-up": 6, "free-handstand": 10, "tuck-front-lever": 10, "pistol-squat": 6,
+  "straddle-press-headstand": 3,
   // Level 4
   "one-leg-dragon-flag": 3, "tuck-human-flag": 5, "dragon-flag-negative": 3, "tuck-planche": 10,
   "adv-tuck-front-lever": 10, "wall-handstand-push-up": 3, "dragon-flag": 3, "bar-muscle-up": 1,
+  "headstand-to-handstand": 2,
   // Level 5
   "one-arm-elbow-lever": 5, "v-sit": 5, "adv-tuck-planche": 8, "straddle-front-lever": 5,
   "back-lever": 5, "ring-muscle-up": 1, "free-handstand-push-up": 1, "one-arm-push-up": 2,
@@ -76,6 +79,8 @@ export const LEVELS = [
 // coachRequired: never train alone, needs a coach and proper equipment.
 // evaluable: the app has camera rules for it (see exercises.js).
 // beta: the camera rules follow the technique guide but are not tested yet.
+// addedAt: day the skill joined the path (see path.js), only for skills added
+// after the launch of their level.
 function skill(id, name, level, track, measure, camera, cue, extra = {}) {
   return {
     id,
@@ -95,6 +100,7 @@ function skill(id, name, level, track, measure, camera, cue, extra = {}) {
 }
 
 const COACH = { coachRequired: true };
+const HEADSTANDS = "2026-12-09"; // the headstand skills were added on this day
 
 export const SKILLS = [
   // Level 1 – Basics
@@ -107,6 +113,11 @@ export const SKILLS = [
     "Keep your hips level with your body."),
   skill("hollow-body-hold", "Hollow body hold", 1, "A", "hold", "side",
     "Raise your legs a little."),
+  skill("tuck-tripod-headstand", "Tripod headstand (tucked)", 1, "B", "hold", "side",
+    "Stack your hips over your shoulders, weight on your hands.", {
+      addedAt: HEADSTANDS,
+      milestones: ["Lift one knee onto your elbow", "Both knees on your elbows", "Hold for 10 seconds"],
+    }),
   skill("crow-pose", "Crow pose / frog stand (bent arms)", 1, "B", "hold", "side",
     "Lift one foot first.", {
       milestones: ["Lift one foot briefly", "Lift both feet briefly", "Hold for 5 seconds"],
@@ -121,6 +132,10 @@ export const SKILLS = [
     "Push yourself higher out of the support."),
   skill("pike-push-up", "Pike push-up", 2, "B", "reps", "side",
     "Keep your hips up while your head lowers."),
+  skill("tripod-headstand", "Tripod headstand", 2, "A", "hold", "side",
+    "Squeeze your legs together and reach your feet to the ceiling.", { addedAt: HEADSTANDS }),
+  skill("forearm-headstand", "Forearm headstand", 2, "A", "hold", "side",
+    "Press your forearms into the floor and lift your shoulders.", { addedAt: HEADSTANDS }),
   skill("wall-handstand", "Wall handstand", 2, "B", "hold", "side",
     "Push tall and bring your ribs over your pelvis."),
   skill("frog-stand-straight", "Frog stand (straight arms)", 2, "C", "hold", "angled-side",
@@ -147,6 +162,8 @@ export const SKILLS = [
     "Arms long, straighten your knees a little more."),
   skill("archer-push-up", "Archer push-up", 3, "B", "reps", "angled-front",
     "Chest to your working hand, hips parallel to the floor."),
+  skill("straddle-press-headstand", "Straddle press to headstand", 3, "B", "reps", "side",
+    "Hips over your shoulders first, then lift your straight legs.", { addedAt: HEADSTANDS }),
   skill("free-handstand", "Free handstand", 3, "C", "hold", "side",
     "Push tall and bring your feet over your hips."),
   skill("tuck-front-lever", "Tuck front lever", 3, "C", "hold", "side",
@@ -167,6 +184,8 @@ export const SKILLS = [
     "Bring your knees a bit closer and keep your hips up."),
   skill("wall-handstand-push-up", "Wall handstand push-up", 4, "B", "reps", "side",
     "Keep your ribs over your pelvis and lower slowly."),
+  skill("headstand-to-handstand", "Headstand to handstand", 4, "C", "reps", "side",
+    "Keep your body stacked and push the floor away.", { addedAt: HEADSTANDS }),
   skill("dragon-flag", "Full dragon flag", 4, "C", "reps", "side",
     "Lift your hips and feet together.", {
       milestones: [

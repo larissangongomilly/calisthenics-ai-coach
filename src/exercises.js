@@ -73,6 +73,25 @@ function handstandHold(cue, setup) {
   };
 }
 
+// Headstands: head on the floor, hips over the shoulders.
+// Tripod: hands on the floor, elbows bent over the wrists.
+const tripodBase = (p) => onHands(p) && p.m.elbow <= 130 && p.side.hip.y < p.side.shoulder.y;
+// Forearms flat on the floor (elbows as low as the wrists).
+const forearmBase = (p) =>
+  onHands(p) && p.side.elbow.y > p.side.shoulder.y && Math.abs(p.side.elbow.y - p.side.wrist.y) < 0.06 * p.height;
+const legsUp = (p) => p.side.ankle.y < p.side.hip.y;
+const hipsStacked = (cue = "Stack your hips over your shoulders.") =>
+  check("stack", (p) => p.m.trunkTilt >= 65, cue, "Hips not over the shoulders");
+
+function headstandHold(base, cue, setup) {
+  return {
+    measure: "hold",
+    position: inPosition(setup, base, legsUp),
+    checks: [straightLine(cue, "Body line broke", 160), kneesStraight("Straighten your legs."), hipsStacked()],
+    goodCue: "Good line. Keep the weight on your arms.",
+  };
+}
+
 function handstandPushUp(cue, setup) {
   return {
     measure: "reps",
@@ -294,6 +313,33 @@ export const EXERCISES = {
     ],
   },
 
+  "tuck-tripod-headstand": {
+    measure: "hold",
+    position: inPosition(
+      "Head and hands in a triangle, knees on your elbows, lift your feet.",
+      tripodBase,
+      feetUp
+    ),
+    checks: [
+      hipsStacked("Stack your hips over your shoulders, weight on your hands."),
+      check("tuck", (p) => p.m.knee <= 120, "Keep your knees tucked in.", "Legs drifted away"),
+    ],
+    goodCue: "Good balance. Press your hands into the floor.",
+    setup: [
+      { say: "Place your phone to your side, so it sees you from head to feet.", check: (p) => p.visible },
+      { say: "Use a soft mat. Stop if your neck hurts.", wait: 4000 },
+      {
+        say: "Kneel down and place your hands on the floor, shoulder-width apart.",
+        check: onHands,
+      },
+      {
+        say: "Put the top of your head down in front of your hands, so head and hands make a triangle.",
+        check: (p) => onHands(p) && p.m.elbow <= 130,
+      },
+      { say: "Walk your feet in until your hips are over your shoulders.", check: tripodBase },
+      { say: "Rest your knees on your elbows, one after the other, and lift your feet.", check: (p) => tripodBase(p) && feetUp(p) },
+    ],
+  },
   "crow-pose": {
     measure: "hold",
     position: inPosition(
@@ -373,6 +419,18 @@ export const EXERCISES = {
     goodCue: "Good pike.",
   },
 
+  "tripod-headstand": headstandHold(
+    tripodBase,
+    "Squeeze your legs together and reach your feet to the ceiling.",
+    "Get into a tripod headstand and straighten your legs up."
+  ),
+
+  "forearm-headstand": headstandHold(
+    forearmBase,
+    "Press your forearms into the floor and lift your shoulders.",
+    "Forearms down, hands clasped behind your head, legs straight up."
+  ),
+
   "wall-handstand": handstandHold(
     "Push tall and bring your ribs over your pelvis.",
     "Walk up the wall into a handstand, side on to the camera."
@@ -445,6 +503,19 @@ export const EXERCISES = {
     goodCue: "Good control.",
   },
 
+  "straddle-press-headstand": {
+    measure: "reps",
+    position: () => true,
+    rep: {
+      phases: {
+        start: (p) => onHands(p) && p.m.elbow <= 130 && !legsUp(p),
+        end: (p) => tripodBase(p) && legsUp(p) && p.m.knee >= 150,
+      },
+    },
+    checks: [kneesStraight("Hips over your shoulders first, then lift your straight legs.")],
+    goodCue: "Good press.",
+  },
+
   "free-handstand": handstandHold(
     "Push tall and bring your feet over your hips.",
     "Kick up into a handstand, side on to the camera."
@@ -505,6 +576,19 @@ export const EXERCISES = {
     "Keep your ribs over your pelvis and lower slowly.",
     "Kick up into a handstand against the wall, side on to the camera."
   ),
+
+  "headstand-to-handstand": {
+    measure: "reps",
+    position: () => true,
+    rep: {
+      phases: {
+        start: (p) => tripodBase(p) && legsUp(p),
+        end: (p) => upsideDown(p) && p.m.elbow >= 150,
+      },
+    },
+    checks: [straightLine("Keep your body stacked and push the floor away.", "Body line broke", 150)],
+    goodCue: "Strong push.",
+  },
 
   "dragon-flag": dragonFlag("Lift your hips and feet together.", { extraChecks: [kneesStraight()] }),
 

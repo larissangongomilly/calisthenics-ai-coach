@@ -42,6 +42,7 @@ Columns: **Camera check** = what pose detection could measure. **Self-check** = 
 | Classic push-up | side | Shoulder–hip–ankle line, elbow depth, chest and hips move together, head in line | Core, glutes, thighs lightly tensed | "Lower your chest and hips together." |
 | Inverted row | side | Hip in line with the trunk, same body angle at start and end of each rep, chest reaches the bar | Ribs down, pressure through the heels | "Keep your hips level with your body." |
 | Hollow body hold | side (low camera) | Legs and shoulders lifted, leg angle, hold time | Lower back stays on the floor | "Raise your legs a little." |
+| Tripod headstand (tucked) | side | Hands down with bent elbows, hips over the shoulders, knees tucked, feet off the floor, hold time | Most of the weight on the hands, not the head; neck stays long | "Stack your hips over your shoulders, weight on your hands." |
 | Crow pose / frog stand (bent arms) | side or angled-front | Feet off the floor, hips above the base, elbows stay bent, hold time | Hands press into the floor | "Lift one foot first." |
 
 ### Level 2 – First steps
@@ -51,6 +52,8 @@ Columns: **Camera check** = what pose detection could measure. **Self-check** = 
 | Hanging knee raise | side | Knee height, swing before the rep, pelvis curls at the top | Grip and steady breathing | "Lift your knees without swinging." |
 | Tuck L-sit | side | Arms straight, feet off the floor, hips not sinking between the hands | Shoulders pushed down, away from the ears | "Push yourself higher out of the support." |
 | Pike push-up | side | Hips stay high (inverted V), head path forward and down, depth | Ribs stay close to the pelvis | "Keep your hips up while your head lowers." |
+| Tripod headstand | side | Elbows bent over the wrists, hips over the shoulders, straight line from shoulders to feet, knees straight | Hands press into the floor, the head carries little weight | "Squeeze your legs together and reach your feet to the ceiling." |
+| Forearm headstand | side | Forearms flat on the floor, hips over the shoulders, straight line, knees straight | Forearms press down, shoulders lift away from the floor | "Press your forearms into the floor and lift your shoulders." |
 | Wall handstand | side | Shoulders and hips above the hands, banana shape (ribs forward) | Push tall through the shoulders | "Push tall and bring your ribs over your pelvis." |
 | Frog stand (straight arms) | angled-side | Elbows straight, both feet off the floor, hold time | Wide upper back, steady hand pressure | "Arms long, shift your weight forward slowly." |
 | Pull-up | angled-side | Chin above the bar, arms fully straight at the bottom, leg swing | Controlled shoulders at the start | "Pull with your elbows and keep your legs still." |
@@ -64,6 +67,7 @@ Columns: **Camera check** = what pose detection could measure. **Self-check** = 
 | Free elbow lever | side | Shoulder–hip–ankle roughly horizontal, feet off the floor, hold time | Elbows do not slide | "Stretch your legs back and bring your hips to chest height." |
 | L-sit | side | Legs roughly horizontal, knees straight, arms straight, trunk not leaning back | Hands press the bars down | "Arms long, straighten your knees a little more." |
 | Archer push-up | angled-front | Chest moves toward the working hand, pelvis parallel to the floor | More pressure on the working side | "Chest to your working hand, hips parallel to the floor." |
+| Straddle press to headstand | side | Starts with the feet on the floor in a tripod, ends with straight legs above the hips, knees straight while lifting | Hips over the shoulders before the feet leave the floor | "Hips over your shoulders first, then lift your straight legs." |
 | Free handstand | side | Hands, shoulders, hips and feet stacked, banana shape | Push tall through the shoulders | "Push tall and bring your feet over your hips." |
 | Tuck front lever | side | Trunk roughly horizontal, chest up, knees close to the chest, arms straight | Shoulders stable under load | "Arms long, lift your hips a little higher." |
 | Pistol squat | angled-front | Heel stays down, knee follows the toes, free leg stays forward, depth | Whole foot under load | "Heel down, knee toward your toes." |
@@ -77,6 +81,7 @@ Columns: **Camera check** = what pose detection could measure. **Self-check** = 
 | Tuck planche | side | Feet off the floor, knees free of the arms, hips near shoulder height, arms straight | Shoulder blades pushed apart | "Keep your knees free and push the floor away." |
 | Advanced tuck front lever | side | Hip open, thighs roughly across the trunk, trunk horizontal | Ribs stay down | "Bring your knees a bit closer and keep your hips up." |
 | Wall handstand push-up | side | Ribs over the pelvis, depth, arms fully straight at the top | Head never carries weight | "Keep your ribs over your pelvis and lower slowly." |
+| Headstand to handstand | side | Starts in a straight tripod headstand, ends in a handstand with straight arms, body line during the push | Strong wrists and shoulders; only train with a wall-handstand push-up base | "Keep your body stacked and push the floor away." |
 | Full dragon flag | side | Trunk, hips and legs move as one straight lever, no kink, no swing | No pressure in the neck | "Lift your hips and feet together." |
 | Bar muscle-up | angled-front | Pull height, both elbows over the bar together, leg kick | Grip | "Pull higher first, then both elbows over the bar together." |
 

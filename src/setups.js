@@ -68,6 +68,15 @@ const steps = {
     when("Stand with your back to the wall. Place your hands on the floor, a hand's length from the wall.", onHands),
     when("Kick up one leg after the other until your heels touch the wall.", upsideDown),
   ],
+  tripod: [
+    say("Use a soft mat. Keep most of your weight on your hands. Stop if your neck hurts.", 5000),
+    when("Kneel down and place your hands on the floor, shoulder-width apart.", onHands),
+    when(
+      "Put the top of your head down in front of your hands, so head and hands make a triangle.",
+      all(onHands, (p) => p.m.elbow <= 130)
+    ),
+    when("Walk your feet in until your hips are over your shoulders.", (p) => onHands(p) && p.side.hip.y < p.side.shoulder.y),
+  ],
   freeKickUp: [
     say("Make sure you have space in front of you. If you tip over, turn one hand and step out or roll.", 6000),
     when("Place your hands on the floor, shoulder-width apart, fingers spread.", onHands),
@@ -104,6 +113,18 @@ const SETUPS = {
     when("Start in a plank, hands shoulder-width apart.", all(onHands, (p) => p.m.bodyTilt <= 40)),
     when("Walk your feet toward your hands and push your hips up into an upside-down V.", inPos),
     say("Look between your hands. Your head lowers to a spot in front of them."),
+  ],
+  "tripod-headstand": (inPos) => [
+    ...steps.tripod,
+    say("Lift your knees onto your elbows, then slowly straighten your legs up."),
+    when("Legs together, feet to the ceiling.", inPos),
+  ],
+  "forearm-headstand": (inPos) => [
+    say("Use a soft mat. Press your forearms down so your neck stays light. Stop if your neck hurts.", 5000),
+    when("Kneel down, place your forearms on the floor and clasp your hands.", onHands),
+    say("Put the top of your head down, the back of it against your hands."),
+    when("Lift your knees and walk your feet in until your hips are over your shoulders.", (p) => onHands(p) && p.side.hip.y < p.side.shoulder.y),
+    when("Lift your legs slowly until they point straight up.", inPos),
   ],
   "wall-handstand": (inPos) => [
     ...steps.wallKickUp,
@@ -152,6 +173,11 @@ const SETUPS = {
     say("Turn the fingers of your straight arm a little outward."),
     say("Pick your working side. You lower toward that hand while the other arm stays straight.", 4000),
   ],
+  "straddle-press-headstand": () => [
+    ...steps.tripod,
+    say("Open your straight legs wide, toes on the floor.", 4000),
+    say("Shift your hips over your shoulders until your feet feel light, then lift your straight legs together up.", 6000),
+  ],
   "free-handstand": (inPos) => [
     ...steps.freeKickUp,
     when("Stack your hips over your shoulders and push tall.", inPos),
@@ -196,6 +222,11 @@ const SETUPS = {
     ...steps.wallKickUp,
     when("Straighten your arms and stack your ribs over your pelvis.", all(inPos, straightArms())),
     say("Lower your head slowly toward the floor, elbows pointing back, not out.", 4000),
+  ],
+  "headstand-to-handstand": () => [
+    ...steps.tripod,
+    when("Lift your legs into a straight tripod headstand.", (p) => onHands(p) && p.side.ankle.y < p.side.hip.y),
+    say("Squeeze your whole body. Then push the floor away until your arms are straight.", 5000),
   ],
   "dragon-flag": (inPos) => [
     ...steps.bench,

@@ -33,6 +33,7 @@ const PLAN = {
   "push-up": [0, 30, 0.6, 2.4],
   "inverted-row": [0, 34, 0.5, 1.5],
   "hollow-body-hold": [2, 36, 0.5, 1.6],
+  "tuck-tripod-headstand": [4, 30, 0.3, 1.8],
   "crow-pose": [6, 40, 0.2, 1.8],
   "elbow-lever-assisted": [36, 56, 0.5, 1.4],
   "hanging-knee-raise": [36, 55, 0.6, 1.5],
@@ -41,6 +42,7 @@ const PLAN = {
   "tuck-l-sit": [44, 66, 0.4, 1.3],
   "wall-handstand": [50, 70, 0.3, 0.75],
   "frog-stand-straight": [56, 70, 0.2, 0.6],
+  "tripod-headstand": [52, 70, 0.3, 0.7],
   "bar-dip": [58, 70, 0.3, 0.8],
 };
 
