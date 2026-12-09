@@ -81,6 +81,7 @@ Each skill sheet shows the goal, on how many days it was reached, best reps or h
 - A level is completed when **all skills of the level** are completed.
 - Completing a level unlocks the next level.
 - Level 1 is always unlocked.
+- **Early unlock:** a skill in a locked level is unlocked as soon as all of its steps before are completed (`src/steps-before.js`, for example the pike push-up after the classic push-up). So a goal path never gets stuck on skills that are not on the way, like the pull-up for a handstand. Skills without steps before (the pistol squat) only unlock with their level. The level itself, its header and the badges still follow the level rule.
 - A skill added to a level later (for example the headstands, added on 2026-12-09) does not lock the next level again for users who had completed all the other skills of the level before that day.
 
 ### Free choice

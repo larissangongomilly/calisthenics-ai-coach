@@ -155,7 +155,7 @@ export function renderRoad(container, progress, onSelect) {
         node.classList.add("is-milestone");
       }
 
-      const color = figureColor(skill, { unlocked: level.unlocked, current: isCurrent });
+      const color = figureColor(skill, { unlocked: skill.unlocked, current: isCurrent });
       node.innerHTML = renderFigure(skill.id, color, BG_PAGE);
 
       // Small badge: check when done, lock when locked
@@ -164,12 +164,12 @@ export function renderRoad(container, progress, onSelect) {
         badge.style.background = getSkillColors(skill.id).done;
         badge.innerHTML = icon("check", 14);
         node.append(badge);
-      } else if (!level.unlocked) {
+      } else if (!skill.unlocked) {
         const badge = element("span", "node-badge is-locked");
         badge.innerHTML = icon("lock", 14);
         node.append(badge);
       }
-      node.addEventListener("click", () => onSelect(skill, level.unlocked, isCurrent));
+      node.addEventListener("click", () => onSelect(skill, skill.unlocked, isCurrent));
 
       if (isCurrent) {
         step.classList.add("has-bubble");
@@ -212,9 +212,9 @@ export function renderSkillList(container, progress, filter, onSelect) {
 
       // Mini figure: colored when done, gray otherwise
       const rowIcon = element("span", "row-icon");
-      const color = figureColor(skill, { unlocked: level.unlocked, current: false });
+      const color = figureColor(skill, { unlocked: skill.unlocked, current: false });
       rowIcon.innerHTML = renderFigure(skill.id, color, BG_CARD);
-      if (!level.unlocked) {
+      if (!skill.unlocked) {
         const badge = element("span", "row-badge");
         badge.innerHTML = icon("lock", 12);
         rowIcon.append(badge);
@@ -234,7 +234,7 @@ export function renderSkillList(container, progress, filter, onSelect) {
       chevron.innerHTML = icon("chevron", 20);
 
       row.append(rowIcon, text, chevron);
-      row.addEventListener("click", () => onSelect(skill, level.unlocked));
+      row.addEventListener("click", () => onSelect(skill, skill.unlocked));
       item.append(row);
       container.append(item);
     }

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { STEPS_BEFORE, goalPath } from "../src/goal-path.js";
 import { buildSession, cleanPlan } from "../src/plan.js";
+import { getSkillPath, isSkillUnlocked } from "../src/path.js";
 import { createEmptyProgress, recordSet } from "../src/progress.js";
 import { SKILLS, getSkill } from "../src/skills.js";
 
@@ -40,7 +41,7 @@ test("the way to the free handstand", () => {
   assert.equal(goalPath(createEmptyProgress(), "moon-walk"), null);
 });
 
-test("the next step follows the progress and can be in a locked level", () => {
+test("the next step follows the progress and unlocks early when its steps before are done", () => {
   let progress = createEmptyProgress();
   for (const id of ["push-up", "hollow-body-hold", "tuck-tripod-headstand"]) {
     progress = complete(progress, id);
@@ -48,8 +49,18 @@ test("the next step follows the progress and can be in a locked level", () => {
   const path = goalPath(progress, "free-handstand");
   assert.equal(path.done, 3);
   assert.equal(path.next.id, "pike-push-up");
-  // Level 2 stays locked until all of level 1 is completed.
-  assert.equal(path.nextUnlocked, false);
+  // Level 2 is still locked (inverted row and crow pose are open), but the
+  // pike push-up only needs the push-up, so it is unlocked early.
+  assert.equal(path.nextUnlocked, true);
+  const levels = getSkillPath(progress);
+  assert.equal(levels[1].unlocked, false);
+  const level2 = Object.fromEntries(levels[1].skills.map((skill) => [skill.id, skill.unlocked]));
+  assert.equal(level2["pike-push-up"], true);
+  assert.equal(level2["tripod-headstand"], true);
+  assert.equal(level2["pull-up"], false); // needs the inverted row
+  assert.equal(isSkillUnlocked(progress, "wall-handstand"), false); // needs the pike push-up too
+  // Skills without steps before (pistol squat) only unlock with their level.
+  assert.equal(isSkillUnlocked(progress, "pistol-squat"), false);
 });
 
 test("a goal with nothing before it is its own only step", () => {
