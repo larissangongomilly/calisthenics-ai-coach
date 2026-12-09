@@ -1,5 +1,6 @@
 // Badges on the profile. They are worked out from the progress every time,
 // so nothing extra is stored and a badge can never get out of sync.
+import { goalPath } from "./goal-path.js";
 import { getSkillPath } from "./path.js";
 import { allSets, overview } from "./stats.js";
 import { weekNumber } from "./streak.js";
@@ -67,22 +68,18 @@ export function currentLevel(progress) {
   return levels.find((level) => level.unlocked && !level.completed) ?? levels.at(-1);
 }
 
-// How far the user is from a goal skill: skills on the path up to and
-// including the goal that are not completed yet.
+// How far the user is from a goal skill: the steps on the way to it
+// (see goal-path.js), the goal included, and how many are completed.
 export function goalProgress(progress, goalSkillId) {
-  const levels = getSkillPath(progress);
-  const path = levels.flatMap((level) => level.skills);
-  const index = path.findIndex((skill) => skill.id === goalSkillId);
-  if (index === -1) {
+  const path = goalPath(progress, goalSkillId);
+  if (!path) {
     return null;
   }
-  const upToGoal = path.slice(0, index + 1);
-  const done = upToGoal.filter((skill) => skill.completed).length;
   return {
-    skill: path[index],
-    done,
-    total: upToGoal.length,
-    remaining: upToGoal.length - done,
-    completed: path[index].completed,
+    skill: path.goal,
+    done: path.done,
+    total: path.total,
+    remaining: path.total - path.done,
+    completed: path.completed,
   };
 }

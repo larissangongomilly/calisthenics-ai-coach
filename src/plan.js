@@ -4,6 +4,7 @@
 import { DRILLS } from "./drills.js";
 import { getFigureEquipment } from "./figures.js";
 import { getSkillPath } from "./path.js";
+import { goalPath } from "./goal-path.js";
 import { toBerlinDay } from "./progress.js";
 import { SKILLS, getPracticeMinimum, getSkill } from "./skills.js";
 import { weekNumber } from "./streak.js";
@@ -205,11 +206,13 @@ export function buildSession(progress, plan, { goalSkill = null, dayType = nextD
   const entryOf = (skill) => progress.skills[skill.id];
   const open = (skill) => !entryOf(skill)?.completedAt;
 
-  // Skill practice: the goal skill if it fits the day, else the first open skill of the family.
-  // Without a skill of the day's family (no equipment for it), practice balance or push instead.
+  // Skill practice: the next step on the way to the user's goal (see goal-path.js),
+  // else the first open skill of the day's family. Without a skill of that family
+  // (no equipment for it), practice balance or push instead.
   const familyName = [day.skill, "balance", "push"].find((name) => available.some((skill) => familyOf(skill.id) === name));
   const family = available.filter((skill) => familyOf(skill.id) === familyName);
-  const goal = family.find((skill) => skill.id === goalSkill && open(skill));
+  const nextStep = goalSkill ? goalPath(progress, goalSkill)?.next : null;
+  const goal = nextStep ? available.find((skill) => skill.id === nextStep.id) : undefined;
   const openInFamily = family.filter(open);
   // Day C practices the second open skill of the family, for some variety.
   const pick = dayType === "C" && openInFamily.length > 1 ? openInFamily[1] : openInFamily[0];
