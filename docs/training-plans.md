@@ -10,7 +10,7 @@ Rules and numbers live in `src/plan.js` and `src/drills.js`. Not reviewed by cal
 
 ## Phases
 1. **Training plans and today's session** (this document)
-2. **Goal path:** "Your way to the handstand: 4 of 9 steps". The skill block of a session then trains the next step on the way.
+2. **Goal path:** "Your way to the handstand: 3 of 7 steps". The skill block of a session then trains the next step on the way (see below).
 3. **Reminders:** only in the native app (App Store / Google Play), not in the web app.
 
 ## Plan settings (asked once, changeable on the Today card)
@@ -54,3 +54,13 @@ Rules and numbers live in `src/plan.js` and `src/drills.js`. Not reviewed by cal
 3. Before each camera exercise a short "Next up" screen says what comes and where the phone goes. If the camera position stays the same, it says so. This pause is also the rest between exercises.
 4. Each camera exercise runs like a normal workout (sets, rest, live feedback) and is saved to the progress.
 5. At the end: a summary of all exercises. The session counts for the week.
+
+## Goal path (phase 2)
+The user picks a goal skill (in the plan settings or on the profile). Home then shows **"Your way to the Free handstand: 3 of 7 steps"**, one dot per step and the next step.
+
+- **Steps:** every skill lists its direct steps before it (`STEPS_BEFORE` in `src/goal-path.js`, common progressions, not reviewed by experts). The way to a goal is the goal, its steps before, their steps before, and so on, sorted by level and path order.
+- **Next step:** the first step that is not completed. If it is in a level that is still locked, Home says "unlocks with level N" and the plan practices the usual skill of the day.
+- **Training plan:** the skill practice block of every session trains the next step, if the user has the equipment for it. Strength and stretching stay as before.
+- **Profile:** the goal card counts the same steps.
+
+Example, free handstand: Classic push-up, Hollow body hold, Tripod headstand (tucked), Pike push-up, Tripod headstand, Wall handstand, Free handstand.

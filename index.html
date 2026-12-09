@@ -98,6 +98,17 @@
             <button id="today-change" type="button" class="button button-secondary">Change</button>
           </div>
         </div>
+        <div id="path-card" class="path-card">
+          <div id="path-figure" class="path-figure"></div>
+          <div class="path-body">
+            <p class="today-label">Your goal</p>
+            <h2 id="path-title" class="path-title"></h2>
+            <p id="path-count" class="path-count"></p>
+            <ol id="path-steps" class="path-steps"></ol>
+            <p id="path-next" class="path-next"></p>
+          </div>
+          <button id="path-change" type="button" class="button button-secondary button-block path-change">Choose a goal</button>
+        </div>
         <div id="road" class="road"></div>
         <p class="footnote">
           Levels and rules are preliminary and not reviewed by calisthenics experts. Skills marked
@@ -663,6 +674,9 @@
           <button type="button" class="chip" data-value="bench" aria-pressed="false">Bench</button>
         </div>
         <p class="settings-note">The floor and a wall are always included.</p>
+        <p class="field-label settings-label">Your goal skill</p>
+        <select id="plan-goal" class="text-input select-input" aria-label="Goal skill"></select>
+        <p class="settings-note">Each session practices the next step on the way to your goal.</p>
         <button value="save" class="button button-primary button-block plan-save">Save plan</button>
         <button value="cancel" class="button button-secondary button-block">Cancel</button>
       </form>

@@ -24,6 +24,7 @@ import { overview } from "./stats.js";
 import { fillSkillSheet, renderLevelChips, renderRoad, renderSkillList } from "./views.js";
 import { buildSession, loadPlan, savePlan, sessionsThisWeek } from "./plan.js";
 import { createPlanSession, describeTarget } from "./plan-session.js";
+import { goalPath } from "./goal-path.js";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -206,6 +207,15 @@ const todayParts = {
   change: $("#today-change"),
 };
 const planDialog = $("#plan-dialog");
+const planGoal = $("#plan-goal");
+const pathParts = {
+  figure: $("#path-figure"),
+  title: $("#path-title"),
+  count: $("#path-count"),
+  steps: $("#path-steps"),
+  next: $("#path-next"),
+  change: $("#path-change"),
+};
 const planChoices = {
   minutes: $("#plan-minutes"),
   daysPerWeek: $("#plan-days"),
@@ -326,6 +336,7 @@ function renderHome() {
   streakCount.textContent = String(streak.weeks);
   streakText.textContent = describeStreak(streak);
   renderToday(progress);
+  renderGoalPath(progress);
   return renderRoad(road, progress, openSkillSheet);
 }
 
@@ -357,7 +368,43 @@ function showTab(tab) {
 // ---------- Training plan ----------
 
 function todaySession(progress = loadProgress()) {
-  return buildSession(progress, loadPlan(), { goalSkill: loadDetails((id) => Boolean(getSkill(id))).goalSkill });
+  return buildSession(progress, loadPlan(), { goalSkill: details.goalSkill });
+}
+
+// The way to the goal skill on Home: one dot per step and the next step.
+function renderGoalPath(progress) {
+  const path = details.goalSkill ? goalPath(progress, details.goalSkill) : null;
+  pathParts.steps.replaceChildren();
+  pathParts.next.replaceChildren();
+  if (!path) {
+    pathParts.figure.innerHTML = "";
+    pathParts.title.textContent = "Pick a goal skill";
+    pathParts.count.textContent = "Your training plan then practices the steps on the way to it.";
+    pathParts.change.textContent = "Choose a goal";
+    return;
+  }
+  const colors = getSkillColors(path.goal.id);
+  pathParts.figure.innerHTML = renderFigure(path.goal.id, path.completed ? colors.done : colors.bright, "var(--surface)");
+  pathParts.title.textContent = `Your way to the ${path.goal.name}`;
+  pathParts.count.textContent = `${path.done} of ${path.total} ${path.total === 1 ? "step" : "steps"}`;
+  pathParts.change.textContent = "Change goal";
+  for (const step of path.steps) {
+    const dot = document.createElement("li");
+    dot.className = "path-step";
+    dot.classList.toggle("is-done", step.completed);
+    dot.classList.toggle("is-next", step === path.next);
+    dot.title = step.name;
+    dot.setAttribute("aria-label", `${step.name}: ${step.completed ? "completed" : step === path.next ? "next step" : "open"}`);
+    pathParts.steps.appendChild(dot);
+  }
+  if (path.completed) {
+    pathParts.next.textContent = "Goal reached! Pick your next goal.";
+  } else {
+    const name = document.createElement("strong");
+    name.textContent = path.next.name;
+    const after = path.nextUnlocked ? "" : ` · unlocks with level ${path.next.level}`;
+    pathParts.next.append("Next step: ", name, after);
+  }
 }
 
 function renderToday(progress) {
@@ -402,6 +449,11 @@ function renderPlanChoices() {
 function openPlanDialog() {
   planDraft = loadPlan();
   renderPlanChoices();
+  if (planGoal.options.length === 0) {
+    const none = new Option("No goal", "");
+    planGoal.append(none, ...SKILLS.map((skill) => new Option(`Level ${skill.level} · ${skill.name}`, skill.id)));
+  }
+  planGoal.value = details.goalSkill;
   return new Promise((resolve) => {
     planDialog.addEventListener(
       "close",
@@ -409,6 +461,9 @@ function openPlanDialog() {
         const saved = planDialog.returnValue === "save";
         if (saved) {
           savePlan({ ...planDraft, ready: true });
+          if (planGoal.value !== details.goalSkill) {
+            changeDetails({ goalSkill: planGoal.value });
+          }
         }
         renderHome();
         resolve(saved);
@@ -502,9 +557,9 @@ function renderGoal(progress) {
     goalText.textContent = `${goal.skill.name} completed!`;
     goalNote.textContent = "Pick your next goal.";
   } else {
-    goalText.textContent = `${goal.done} of ${goal.total} skills on the way`;
+    goalText.textContent = `${goal.done} of ${goal.total} steps on the way`;
     goalNote.textContent =
-      goal.remaining === 1 ? "Only the goal skill itself is left." : `${goal.remaining} skills to go, including the goal.`;
+      goal.remaining === 1 ? "Only the goal skill itself is left." : `${goal.remaining} steps to go, including the goal.`;
   }
 }
 
@@ -1496,6 +1551,7 @@ skillSearch.addEventListener("input", () => {
 safetyLink.addEventListener("click", showSafetyNotice);
 todayParts.start.addEventListener("click", startToday);
 todayParts.change.addEventListener("click", openPlanDialog);
+pathParts.change.addEventListener("click", openPlanDialog);
 for (const key of ["minutes", "daysPerWeek"]) {
   planChoices[key].addEventListener("click", (event) => {
     const button = event.target.closest("[data-value]");

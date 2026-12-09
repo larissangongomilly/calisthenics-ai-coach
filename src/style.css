@@ -1973,3 +1973,94 @@ body.is-demo .app {
 #plan-step .rest-clock {
   margin-top: 20px;
 }
+
+/* ---------- Goal path ---------- */
+.path-card {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 4px 14px;
+  margin-top: 12px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.path-figure {
+  width: 64px;
+  height: 64px;
+}
+
+.path-figure:empty {
+  display: none;
+}
+
+.path-figure:empty + .path-body {
+  grid-column: 1 / -1;
+}
+
+.path-body {
+  min-width: 0;
+}
+
+.path-title {
+  margin-top: 2px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.path-count {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.path-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.path-steps:empty {
+  display: none;
+}
+
+.path-step {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+}
+
+.path-step.is-done {
+  border-color: var(--accent-dark);
+  background: var(--accent-dark);
+}
+
+.path-step.is-next {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.path-next {
+  margin-top: 10px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.path-next strong {
+  color: var(--text);
+}
+
+.path-change {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+}
+
+#plan-goal {
+  width: 100%;
+}
