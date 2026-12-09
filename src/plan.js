@@ -430,3 +430,66 @@ export function buildFocusSession(progress, plan, skillId) {
     ],
   };
 }
+
+// ---------- Workouts: training with the skills the user can already do ----------
+
+const WORKOUT_FAMILIES = ["push", "pull", "core", "legs", "balance"];
+const MIN_WORKOUT_SKILLS = 3;
+
+// Reps or seconds for a skill the user can do: 80 % of the best set, at least the goal.
+function workoutTarget(skill, entry) {
+  if (!entry?.completedAt) return targetFor(skill, entry);
+  return Math.max(skill.goal, Math.round(bestOf(skill, entry) * 0.8));
+}
+
+// A session to get sweaty (Training tab): warm-up, exercises the user has
+// completed (mixed: push, pull, core, legs, balance, the hardest first),
+// stretching. Rests are shorter than in the plan. With fewer than 3 completed
+// skills, the easiest open skills fill up, so beginners can train too.
+// Returns { dayType: "W", name, minutes, beginner, items }.
+export function buildWorkout(progress, plan, minutes = plan.minutes) {
+  const { warmMin, skillMin, strengthMin, stretchMin } = sessionShape(minutes);
+  const sets = minutes <= 15 ? 2 : 3;
+  const restSeconds = minutes <= 15 ? 30 : minutes <= 30 ? 45 : 60;
+  const entryOf = (skill) => progress.skills[skill.id];
+  const all = getSkillPath(progress).flatMap((level) => level.skills);
+  const known = all.filter((skill) => skill.completed && canDo(skill, plan.equipment));
+  const easiest = all.filter((skill) => !skill.completed && skill.unlocked && canDo(skill, plan.equipment));
+  // One of each family in turn, the hardest first.
+  const mix = (skills) => {
+    const byFamily = WORKOUT_FAMILIES.map((family) => skills.filter((skill) => familyOf(skill.id) === family).reverse());
+    const mixed = [];
+    while (byFamily.some((list) => list.length > 0)) {
+      for (const list of byFamily) {
+        if (list.length > 0) mixed.push(list.shift());
+      }
+    }
+    return mixed;
+  };
+  // Known skills first. Beginners (fewer than 3 known) get the easiest open
+  // skills too: up to 3 exercises, more when the time is not filled yet.
+  const fillers = easiest.slice(0, Math.max(0, MIN_WORKOUT_SKILLS - known.length));
+  const tail = known.length < MIN_WORKOUT_SKILLS ? easiest.slice(fillers.length) : [];
+  const mixed = [...mix([...known, ...fillers]), ...tail];
+
+  const workout = groupByCamera(
+    null,
+    fillBlock(mixed, (skillMin + strengthMin) * 60, {
+      sets,
+      restSeconds,
+      targetOf: (skill) => workoutTarget(skill, entryOf(skill)),
+      block: "workout",
+    })
+  );
+  return {
+    dayType: "W",
+    name: "Workout",
+    minutes,
+    beginner: workout.some((item) => !progress.skills[item.id]?.completedAt),
+    items: [
+      ...drillsFor(WARMUP_ORDER.wristsFirst, warmMin * 60).map((item) => ({ ...item, block: "warmup" })),
+      ...workout,
+      ...drillsFor(STRETCH_ORDER, stretchMin * 60).map((item) => ({ ...item, block: "stretch" })),
+    ],
+  };
+}

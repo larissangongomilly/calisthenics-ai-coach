@@ -5,6 +5,7 @@ import {
   addSession,
   buildFocusSession,
   buildSession,
+  buildWorkout,
   cleanPlan,
   focusBlocker,
   estimateMinutes,
@@ -149,4 +150,34 @@ test("a focus session needs the skill's equipment and a step that can be trained
   assert.equal(focusBlocker(createEmptyProgress(), floor, "pistol-squat"), "Unlocks with level 3.");
   assert.equal(focusBlocker(createEmptyProgress(), floor, "iron-cross"), "Only with a qualified coach.");
   assert.equal(focusBlocker(createEmptyProgress(), floor, "free-handstand"), null);
+});
+
+test("a workout only uses skills the user can do, mixed and fitting the minutes", () => {
+  const demo = createDemoProgress(NOW);
+  for (const minutes of PLAN_MINUTES) {
+    const session = buildWorkout(demo, plan({ equipment: ["bar", "parallettes"] }), minutes);
+    assert.equal(session.dayType, "W");
+    assert.equal(session.beginner, false);
+    for (const item of skillsOf(session)) {
+      assert.ok(demo.skills[item.id]?.completedAt, `${item.id} is not completed`);
+      assert.equal(item.block, "workout");
+      // 80 % of the best set, at least the goal
+      const skill = getSkill(item.id);
+      assert.ok(item.target >= skill.goal);
+    }
+    const estimate = estimateMinutes(session);
+    assert.ok(estimate >= minutes * 0.85 && estimate <= minutes + 1, `${minutes} min: ${estimate} min`);
+  }
+  const short = buildWorkout(demo, plan({ equipment: ["bar"] }), 30);
+  const families = new Set(skillsOf(short).map((item) => getSkill(item.id).id));
+  assert.ok(families.size >= 3);
+  assert.deepEqual(short.items.at(0).block, "warmup");
+  assert.deepEqual(short.items.at(-1).block, "stretch");
+});
+
+test("beginners get the easiest open skills in a workout", () => {
+  const session = buildWorkout(createEmptyProgress(), plan(), 15);
+  assert.equal(session.beginner, true);
+  assert.ok(skillsOf(session).length >= 3);
+  assert.equal(skillsOf(session)[0].id, "push-up");
 });
