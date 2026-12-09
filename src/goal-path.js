@@ -7,6 +7,26 @@ import { STEPS_BEFORE } from "./steps-before.js";
 
 export { STEPS_BEFORE };
 
+// The skills you can pick as a goal or follow in "My skills": only end goals.
+// Steps on the way (tucked, assisted, wall, one-leg, negative, advanced tuck,
+// straddle versions and plain exercises like the pike push-up) are trained on
+// the way to a goal, but are not offered as a goal of their own.
+export const GOAL_SKILLS = [
+  // Level 1–2
+  "push-up", "crow-pose", "tripod-headstand", "forearm-headstand", "pull-up", "bar-dip",
+  // Level 3–4
+  "elbow-lever", "l-sit", "free-handstand", "pistol-squat", "dragon-flag", "bar-muscle-up",
+  // Level 5–7
+  "one-arm-elbow-lever", "v-sit", "back-lever", "ring-muscle-up", "free-handstand-push-up",
+  "one-arm-push-up", "human-flag", "front-lever", "press-to-handstand", "one-arm-handstand",
+  "one-arm-pull-up", "hefesto", "full-planche", "iron-cross", "planche-push-up",
+  "one-arm-front-lever", "one-arm-muscle-up", "manna", "maltese", "victorian",
+];
+
+export function isGoalSkill(skillId) {
+  return GOAL_SKILLS.includes(skillId);
+}
+
 
 // The ids on the way to a goal, the goal last. Sorted by level, then by path order.
 export function goalStepIds(goalId, order) {

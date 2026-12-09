@@ -24,7 +24,7 @@ import { overview } from "./stats.js";
 import { fillSkillSheet, renderLevelChips, renderRoad, renderSkillList } from "./views.js";
 import { DAY_TYPES, buildFocusSession, buildSession, buildWorkout, canFocus, estimateMinutes, focusBlocker, loadPlan, nextDayType, savePlan, sessionsThisWeek } from "./plan.js";
 import { createPlanSession, describeTarget } from "./plan-session.js";
-import { goalPath } from "./goal-path.js";
+import { goalPath, isGoalSkill } from "./goal-path.js";
 import { suggestedSkill, toggleFollow } from "./my-skills.js";
 import { WEEKDAY_NAMES, toggleReminderDay } from "./reminders.js";
 import { syncReminders } from "./native-reminders.js";
@@ -606,7 +606,7 @@ function renderMySkills(progress) {
 
 function openFollowDialog() {
   followSelect.replaceChildren(
-    ...SKILLS.filter((skill) => canFocus(skill.id) && !details.followedSkills.includes(skill.id)).map(
+    ...SKILLS.filter((skill) => isGoalSkill(skill.id) && canFocus(skill.id) && !details.followedSkills.includes(skill.id)).map(
       (skill) => new Option(`Level ${skill.level} · ${skill.name}`, skill.id)
     )
   );
@@ -646,7 +646,8 @@ function openPlanDialog() {
   renderPlanChoices();
   if (planGoal.options.length === 0) {
     const none = new Option("No goal", "");
-    planGoal.append(none, ...SKILLS.map((skill) => new Option(`Level ${skill.level} · ${skill.name}`, skill.id)));
+    const goals = SKILLS.filter((skill) => isGoalSkill(skill.id) || skill.id === details.goalSkill);
+    planGoal.append(none, ...goals.map((skill) => new Option(`Level ${skill.level} · ${skill.name}`, skill.id)));
   }
   planGoal.value = details.goalSkill;
   return new Promise((resolve) => {
@@ -1022,7 +1023,8 @@ function openSkillSheet(skill, levelUnlocked, isCurrent = false) {
   sheetSkill = skill;
   fillSkillSheet(sheetParts, skill, levelUnlocked, isCurrent);
   sheetFocus.hidden = !canFocus(skill.id);
-  sheetFollow.hidden = !canFocus(skill.id);
+  // Only end goals can be followed; a followed step can still be removed.
+  sheetFollow.hidden = !canFocus(skill.id) || (!isGoalSkill(skill.id) && !details.followedSkills.includes(skill.id));
   sheetFollow.textContent = details.followedSkills.includes(skill.id) ? "Remove from my skills" : "Add to my skills";
   const blocker = loadPlan().ready ? focusBlocker(loadProgress(), loadPlan(), skill.id) : null;
   sheetFocusNote.hidden = !blocker || sheetFocus.hidden;

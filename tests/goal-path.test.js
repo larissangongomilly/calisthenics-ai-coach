@@ -81,3 +81,19 @@ test("a training plan practices the next step on the way to the goal", () => {
     assert.equal(skillOf(buildSession(progress, plan, { dayType, goalSkill: "free-handstand" })), "push-up");
   }
 });
+
+test("only end goals can be picked, never a step like tucked or assisted", async () => {
+  const { GOAL_SKILLS, isGoalSkill } = await import("../src/goal-path.js");
+  const { getSkill } = await import("../src/skills.js");
+  for (const id of GOAL_SKILLS) assert.ok(getSkill(id), `${id} is a skill`);
+  assert.equal(new Set(GOAL_SKILLS).size, GOAL_SKILLS.length);
+  for (const id of GOAL_SKILLS) {
+    assert.doesNotMatch(id, /tuck|assisted|wall|one-leg|negative|adv-|straddle/, `${id} is a step, not a goal`);
+  }
+  for (const id of ["push-up", "pull-up", "elbow-lever", "dragon-flag", "tripod-headstand", "free-handstand"]) {
+    assert.ok(isGoalSkill(id), `${id} is a goal`);
+  }
+  for (const id of ["wall-handstand", "tuck-dragon-flag", "elbow-lever-assisted", "one-leg-dragon-flag"]) {
+    assert.equal(isGoalSkill(id), false, `${id} is a step`);
+  }
+});

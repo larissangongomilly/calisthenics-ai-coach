@@ -56,7 +56,7 @@ Rules and numbers live in `src/plan.js` and `src/drills.js`. Not reviewed by cal
 5. At the end: a summary of all exercises. The session counts for the week.
 
 ## Goal path (phase 2)
-The user picks a goal skill (in the plan settings or on the profile). Home then shows **"Your way to the Free handstand: 3 of 7 steps"**, one dot per step and the next step.
+The user picks a goal skill in the plan settings. Only **end goals** can be picked (and followed in "My skills"), for example push-up, pull-up, elbow lever, dragon flag, tripod headstand or free handstand: `GOAL_SKILLS` in `src/goal-path.js`. Steps on the way (tucked, assisted, wall, one-leg, negative, advanced tuck and straddle versions, and exercises like the pike push-up) are trained on the way, but are no goal of their own. Home then shows **"Your way to the Free handstand: 3 of 7 steps"**, one dot per step and the next step.
 
 - **Steps:** every skill lists its direct steps before it (`STEPS_BEFORE` in `src/goal-path.js`, common progressions, not reviewed by experts). The way to a goal is the goal, its steps before, their steps before, and so on, sorted by level and path order.
 - **Next step:** the first step that is not completed. A step unlocks early when its steps before are completed (see docs/skill-path.md). If it is still locked (only skills without steps before), Home says "unlocks with level N" and the plan practices the usual skill of the day.
