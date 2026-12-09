@@ -122,7 +122,8 @@ function loadBuffer(key) {
   if (!buffers.has(key)) {
     const promise = fetch(voiceUrl() + file)
       .then((response) => {
-        if (!response.ok) throw new Error(`Voice line ${file}: ${response.status}`);
+        // The iOS app serves bundled audio files with status 0, so 0 counts as fine.
+        if (!response.ok && response.status !== 0) throw new Error(`Voice line ${file}: ${response.status}`);
         return response.arrayBuffer();
       })
       .then((data) => new Promise((resolve, reject) => audio.decodeAudioData(data, resolve, reject)));
