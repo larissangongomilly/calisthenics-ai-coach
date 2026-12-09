@@ -29,9 +29,14 @@ const CAMERA_PLACES = {
   "side+front": "to your side",
 };
 
-function cameraStep(id) {
+// "Place your phone to your side, so it sees you from head to feet."
+export function cameraSentence(id) {
   const place = CAMERA_PLACES[getSkill(id).camera] ?? "to your side";
-  return { say: `Place your phone ${place}, so it sees you from head to feet.`, check: (p) => p.visible };
+  return `Place your phone ${place}, so it sees you from head to feet.`;
+}
+
+function cameraStep(id) {
+  return { say: cameraSentence(id), check: (p) => p.visible };
 }
 
 const COACH_STEP = {

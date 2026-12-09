@@ -1856,3 +1856,120 @@ body.is-demo .app {
   text-align: center;
   text-decoration: none;
 }
+
+/* ---------- Training plans ---------- */
+.today-card {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.today-label {
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.today-title {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.today-text {
+  margin-top: 6px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.today-week {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.today-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.today-actions .button {
+  flex: 1;
+}
+
+.chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.plan-save {
+  margin-top: 20px;
+}
+
+.plan-meta {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.plan-blocks {
+  margin: 8px 0 24px;
+}
+
+.plan-block-title {
+  margin-top: 18px;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.plan-block .set-name {
+  font-weight: 700;
+}
+
+.plan-block .set-value {
+  color: var(--muted);
+  text-align: right;
+}
+
+.plan-step-figure {
+  width: 120px;
+  height: 120px;
+  margin: 12px auto 0;
+}
+
+.plan-step-name {
+  margin-top: 10px;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.plan-step-text {
+  margin: 8px auto 0;
+  max-width: 34ch;
+  color: var(--text-soft);
+  line-height: 1.45;
+}
+
+.plan-step-camera {
+  margin: 12px auto 0;
+  max-width: 34ch;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+#plan-step .rest-clock {
+  margin-top: 20px;
+}

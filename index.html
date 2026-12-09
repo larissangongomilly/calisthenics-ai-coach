@@ -88,6 +88,16 @@
           </div>
         </header>
         <p class="streak-text" id="streak-text"></p>
+        <div id="today-card" class="today-card">
+          <p class="today-label">Today</p>
+          <h2 id="today-title" class="today-title"></h2>
+          <p id="today-text" class="today-text"></p>
+          <p id="today-week" class="today-week"></p>
+          <div class="today-actions">
+            <button id="today-start" type="button" class="button button-primary">Start</button>
+            <button id="today-change" type="button" class="button button-secondary">Change</button>
+          </div>
+        </div>
         <div id="road" class="road"></div>
         <p class="footnote">
           Levels and rules are preliminary and not reviewed by calisthenics experts. Skills marked
@@ -441,6 +451,57 @@
         </div>
       </section>
 
+      <!-- Training plan: overview, drills, "next up" and summary -->
+      <section id="plan-screen" class="screen full-screen" hidden>
+        <header class="top-bar">
+          <button id="close-plan" class="icon-button" aria-label="Close">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            </svg>
+          </button>
+          <h2 id="plan-title" class="top-bar-title"></h2>
+          <span class="top-bar-spacer"></span>
+        </header>
+
+        <div id="plan-overview">
+          <p id="plan-meta" class="plan-meta"></p>
+          <div id="plan-blocks" class="plan-blocks"></div>
+          <button id="plan-start" type="button" class="button button-primary button-block">Start training</button>
+        </div>
+
+        <div id="plan-step" class="rest-box" hidden>
+          <p id="step-label" class="rest-label"></p>
+          <div id="step-figure" class="plan-step-figure" hidden></div>
+          <h3 id="step-name" class="plan-step-name"></h3>
+          <p id="step-text" class="plan-step-text"></p>
+          <p id="step-camera" class="plan-step-camera" hidden></p>
+          <p id="step-clock" class="rest-clock">0:00</p>
+          <p id="step-next" class="rest-last"></p>
+          <div class="rest-actions">
+            <button id="step-pause" type="button" class="button button-secondary">Pause</button>
+            <button id="step-skip" type="button" class="button button-primary">Skip</button>
+          </div>
+        </div>
+
+        <div id="plan-done" hidden>
+          <div class="results-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="44" height="44">
+              <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h2 class="results-title">Training finished</h2>
+          <p id="done-meta" class="results-skill"></p>
+          <div class="info-card">
+            <h3 class="card-title">Exercises</h3>
+            <ol id="done-list" class="set-list"></ol>
+          </div>
+          <p id="done-week" class="results-streak"></p>
+          <div class="results-actions">
+            <button id="plan-done-button" type="button" class="button button-primary button-block">Done</button>
+          </div>
+        </div>
+      </section>
+
       <!-- Results: full screen -->
       <section id="results-screen" class="screen full-screen results" hidden>
         <div class="results-badge" aria-hidden="true">
@@ -576,12 +637,43 @@
       </form>
     </dialog>
 
+    <dialog id="plan-dialog" class="modal">
+      <form method="dialog">
+        <h2>Your training plan</h2>
+        <p class="field-label settings-label">Minutes per session</p>
+        <div class="segmented" id="plan-minutes" role="radiogroup" aria-label="Minutes per session">
+          <button type="button" class="chip" data-value="10">10</button>
+          <button type="button" class="chip" data-value="15">15</button>
+          <button type="button" class="chip" data-value="20">20</button>
+          <button type="button" class="chip" data-value="30">30</button>
+          <button type="button" class="chip" data-value="60">60</button>
+        </div>
+        <p class="field-label settings-label">Sessions per week</p>
+        <div class="segmented" id="plan-days" role="radiogroup" aria-label="Sessions per week">
+          <button type="button" class="chip" data-value="2">2</button>
+          <button type="button" class="chip" data-value="3">3</button>
+          <button type="button" class="chip" data-value="4">4</button>
+          <button type="button" class="chip" data-value="5">5</button>
+        </div>
+        <p class="field-label settings-label">Your equipment</p>
+        <div class="chip-wrap" id="plan-equipment">
+          <button type="button" class="chip" data-value="bar" aria-pressed="false">Pull-up bar</button>
+          <button type="button" class="chip" data-value="parallettes" aria-pressed="false">Parallettes or dip bars</button>
+          <button type="button" class="chip" data-value="rings" aria-pressed="false">Rings</button>
+          <button type="button" class="chip" data-value="bench" aria-pressed="false">Bench</button>
+        </div>
+        <p class="settings-note">The floor and a wall are always included.</p>
+        <button value="save" class="button button-primary button-block plan-save">Save plan</button>
+        <button value="cancel" class="button button-secondary button-block">Cancel</button>
+      </form>
+    </dialog>
+
     <dialog id="hint-dialog" class="modal">
       <form method="dialog">
         <h2 id="hint-title"></h2>
         <p id="hint-text"></p>
-        <button value="continue" class="button button-primary button-block">Continue</button>
-        <button value="cancel" class="button button-secondary button-block">Cancel</button>
+        <button value="continue" id="hint-ok" class="button button-primary button-block">Continue</button>
+        <button value="cancel" id="hint-cancel" class="button button-secondary button-block">Cancel</button>
       </form>
     </dialog>
 

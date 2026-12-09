@@ -22,6 +22,8 @@ import { resetCloudProgress } from "./cloud.js";
 import { loadSyncState, markChanged, saveSyncState, toCloudProfile } from "./sync.js";
 import { overview } from "./stats.js";
 import { fillSkillSheet, renderLevelChips, renderRoad, renderSkillList } from "./views.js";
+import { buildSession, loadPlan, savePlan, sessionsThisWeek } from "./plan.js";
+import { createPlanSession, describeTarget } from "./plan-session.js";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -35,6 +37,7 @@ const screens = {
   settings: $("#settings-screen"),
   training: $("#training-screen"),
   results: $("#results-screen"),
+  plan: $("#plan-screen"),
 };
 const tabBar = $("#tab-bar");
 const tabs = document.querySelectorAll(".tab");
@@ -135,6 +138,7 @@ const sheetParts = {
 const trainingTitle = $("#training-title");
 const trainingIntro = $("#training-intro");
 const closeTrainingButton = $("#close-training");
+const workoutCard = $(".workout-card");
 const skillCamera = $("#skill-camera");
 const skillCue = $("#skill-cue");
 const skillBeta = $("#skill-beta");
@@ -193,6 +197,44 @@ const summaryStreak = $("#summary-streak");
 const newSetButton = $("#new-set-button");
 const doneButton = $("#done-button");
 
+// Training plan: Today card, settings dialog and the plan screen
+const todayParts = {
+  title: $("#today-title"),
+  text: $("#today-text"),
+  week: $("#today-week"),
+  start: $("#today-start"),
+  change: $("#today-change"),
+};
+const planDialog = $("#plan-dialog");
+const planChoices = {
+  minutes: $("#plan-minutes"),
+  daysPerWeek: $("#plan-days"),
+  equipment: $("#plan-equipment"),
+};
+const planParts = {
+  title: $("#plan-title"),
+  close: $("#close-plan"),
+  overview: $("#plan-overview"),
+  meta: $("#plan-meta"),
+  blocks: $("#plan-blocks"),
+  start: $("#plan-start"),
+  step: $("#plan-step"),
+  stepLabel: $("#step-label"),
+  stepFigure: $("#step-figure"),
+  stepName: $("#step-name"),
+  stepText: $("#step-text"),
+  stepCamera: $("#step-camera"),
+  stepClock: $("#step-clock"),
+  stepNext: $("#step-next"),
+  stepPause: $("#step-pause"),
+  stepSkip: $("#step-skip"),
+  done: $("#plan-done"),
+  doneMeta: $("#done-meta"),
+  doneList: $("#done-list"),
+  doneWeek: $("#done-week"),
+  doneButton: $("#plan-done-button"),
+};
+
 // Dialogs
 const safetyDialog = $("#safety-dialog");
 const safetyLink = $("#safety-link");
@@ -231,6 +273,7 @@ let lastRejectedAt = 0;
 let countdownToken = 0; // changes when a running countdown must stop
 let lastAnnouncedHold = 0;
 let guide = null; // Guided setup while it runs, otherwise null
+let currentPlanItem = null; // the plan exercise that runs now (see plan-session.js)
 
 // ---------- Guided setup: remember which skills were guided once ----------
 
@@ -282,6 +325,7 @@ function renderHome() {
   helloText.textContent = userName ? `Hi, ${userName}!` : "Hi!";
   streakCount.textContent = String(streak.weeks);
   streakText.textContent = describeStreak(streak);
+  renderToday(progress);
   return renderRoad(road, progress, openSkillSheet);
 }
 
@@ -296,10 +340,8 @@ function renderSkills() {
 function showTab(tab) {
   activeTab = tab;
   if (tab === "home") {
-    const currentStep = renderHome();
-    showScreen("home");
-    // Scroll the next skill into view, like opening a map at your position.
-    currentStep?.scrollIntoView({ block: "center" });
+    renderHome();
+    showScreen("home"); // starts at the top, with today's session
   } else if (tab === "skills") {
     renderSkills();
     showScreen("skills");
@@ -311,6 +353,101 @@ function showTab(tab) {
     showScreen("profile");
   }
 }
+
+// ---------- Training plan ----------
+
+function todaySession(progress = loadProgress()) {
+  return buildSession(progress, loadPlan(), { goalSkill: loadDetails((id) => Boolean(getSkill(id))).goalSkill });
+}
+
+function renderToday(progress) {
+  const plan = loadPlan();
+  if (!plan.ready) {
+    todayParts.title.textContent = "Get your training plan";
+    todayParts.text.textContent = "Sessions of 10 to 60 minutes, made for your level, your time and your equipment.";
+    todayParts.week.textContent = "";
+    todayParts.start.textContent = "Set up my plan";
+    todayParts.change.hidden = true;
+    return;
+  }
+  const session = todaySession(progress);
+  const names = session.items.filter((item) => item.type === "skill").map((item) => getSkill(item.id).name);
+  todayParts.title.textContent = `${plan.minutes} min · ${session.name}`;
+  todayParts.text.textContent = names.join(" · ");
+  todayParts.week.textContent = `This week: ${sessionsThisWeek(plan)} of ${plan.daysPerWeek} sessions`;
+  todayParts.start.textContent = "Start";
+  todayParts.change.hidden = false;
+}
+
+// The plan dialog: minutes, sessions per week and equipment.
+let planDraft = loadPlan();
+
+function renderPlanChoices() {
+  for (const key of ["minutes", "daysPerWeek"]) {
+    for (const button of planChoices[key].querySelectorAll("[data-value]")) {
+      const active = Number(button.dataset.value) === planDraft[key];
+      button.classList.toggle("is-active", active);
+      button.setAttribute("role", "radio");
+      button.setAttribute("aria-checked", String(active));
+    }
+  }
+  for (const button of planChoices.equipment.querySelectorAll("[data-value]")) {
+    const active = planDraft.equipment.includes(button.dataset.value);
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
+}
+
+// Resolves to true when the user saved the plan.
+function openPlanDialog() {
+  planDraft = loadPlan();
+  renderPlanChoices();
+  return new Promise((resolve) => {
+    planDialog.addEventListener(
+      "close",
+      () => {
+        const saved = planDialog.returnValue === "save";
+        if (saved) {
+          savePlan({ ...planDraft, ready: true });
+        }
+        renderHome();
+        resolve(saved);
+      },
+      { once: true }
+    );
+    planDialog.returnValue = "";
+    planDialog.showModal();
+  });
+}
+
+async function startToday() {
+  if (!loadPlan().ready && !(await openPlanDialog())) {
+    return;
+  }
+  planSession.open(todaySession());
+}
+
+const LEAVE_PLAN_TEXT = "Your finished sets are saved. This session does not count for the week.";
+const LEAVE_PLAN_BUTTONS = { ok: "Leave", cancel: "Keep training" };
+
+const planSession = createPlanSession(planParts, {
+  speak,
+  buzz: (pattern) => buzz(pattern),
+  showScreen,
+  confirmHint,
+  beforeStart: () => (isSafetyHidden() ? true : showSafetyNotice()),
+  runSkill: (item) => {
+    openTraining(item.id, item);
+    startTraining();
+  },
+  onEnd: () => {
+    stopRest();
+    stopEverything();
+    allowScreenOff();
+    workout = null;
+    showTab("home");
+  },
+});
 
 // ---------- Welcome ----------
 
@@ -640,12 +777,14 @@ hintDialog.addEventListener("close", () => {
   resolve?.(hintDialog.returnValue === "continue");
 });
 
-function confirmHint(title, text) {
+function confirmHint(title, text, { ok = "Continue", cancel = "Cancel" } = {}) {
   return new Promise((resolve) => {
     resolveHint?.(false);
     resolveHint = resolve;
     hintTitle.textContent = title;
     hintText.textContent = text;
+    $("#hint-ok").textContent = ok;
+    $("#hint-cancel").textContent = cancel;
     hintDialog.returnValue = "";
     hintDialog.showModal();
   });
@@ -728,9 +867,11 @@ function resetSet() {
   repsText.textContent = "";
 }
 
-function openTraining(skillId) {
+// planItem: the exercise of a training plan (sets, target, rest), or null.
+function openTraining(skillId, planItem = null) {
   const skill = getSkill(skillId);
   currentSkillId = skillId;
+  currentPlanItem = planItem;
   exercise = getExercise(skillId);
   trainingTitle.textContent = skill.name;
   skillCamera.textContent = CAMERA_VIEWS[skill.camera];
@@ -741,6 +882,8 @@ function openTraining(skillId) {
   guideToggle.checked = Boolean(exercise.setup) && guideStartsOn(settings.setupMode, loadGuideSeen().has(skillId));
   workout = null;
   renderWorkoutChoices();
+  // In a training plan the plan sets the sets and rest.
+  workoutCard.hidden = Boolean(planItem);
   resetSet();
   setTrainingState("intro");
   showScreen("training");
@@ -781,7 +924,9 @@ workoutParts.reset.addEventListener("click", () =>
 );
 
 function showSetLabel() {
-  setLabel.textContent = workout && workout.sets > 1 ? `Set ${workout.currentSet} of ${workout.sets}` : "";
+  const sets = workout && workout.sets > 1 ? `Set ${workout.currentSet} of ${workout.sets}` : "";
+  const goal = currentPlanItem ? `Goal ${describeTarget(currentPlanItem).text}` : "";
+  setLabel.textContent = [sets, goal].filter(Boolean).join(" · ");
 }
 
 const secondsWords = (n) => `${n} ${n === 1 ? "second" : "seconds"}`;
@@ -1119,7 +1264,8 @@ function detectPose() {
 
 async function startTraining() {
   // Show the safety notice first, unless the user chose to hide it
-  if (!isSafetyHidden()) {
+  // (a training plan shows it once at its start).
+  if (!currentPlanItem && !isSafetyHidden()) {
     const accepted = await showSafetyNotice();
     if (!accepted) {
       return;
@@ -1130,7 +1276,11 @@ async function startTraining() {
   if (!cameraStarted) {
     return;
   }
-  workout = createWorkout({ sets: settings.sets, restSeconds: settings.restSeconds });
+  workout = createWorkout(
+    currentPlanItem
+      ? { sets: currentPlanItem.sets, restSeconds: currentPlanItem.restSeconds }
+      : { sets: settings.sets, restSeconds: settings.restSeconds }
+  );
   progressSaveFailed = false;
   keepScreenOn();
   showSetLabel();
@@ -1180,6 +1330,11 @@ async function resumeTraining() {
 
 // Leaving the training without "Finish set" does not save the set.
 async function closeTraining() {
+  if (planSession.isActive()) {
+    const leave = await confirmHint("Leave training?", LEAVE_PLAN_TEXT, LEAVE_PLAN_BUTTONS);
+    if (leave) planSession.leave();
+    return;
+  }
   const savedSets = workout?.finishedSets ?? 0;
   const setRunning = trainingState !== "intro" && trainingState !== "rest" && tracker.hasData();
   if (setRunning || savedSets > 0) {
@@ -1241,7 +1396,19 @@ function addListItem(list, text) {
   list.appendChild(item);
 }
 
+// In a training plan the next exercise follows instead of the results screen.
+function continuePlan(summary) {
+  stopRest();
+  workout = null;
+  currentPlanItem = null;
+  planSession.skillFinished(summary);
+}
+
 function showEmptyResults() {
+  if (planSession.isActive()) {
+    continuePlan(null);
+    return;
+  }
   allowScreenOff();
   fillResultsHeader("Set finished");
   summaryAmountLabel.textContent = exercise.measure === "hold" ? "Best hold" : "Reps";
@@ -1262,6 +1429,10 @@ const NEWS_TEXT = {
 };
 
 function showWorkoutResults() {
+  if (planSession.isActive()) {
+    continuePlan(workout.summary());
+    return;
+  }
   stopRest();
   allowScreenOff();
   const summary = workout.summary();
@@ -1323,6 +1494,25 @@ skillSearch.addEventListener("input", () => {
   renderSkillList(skillList, loadProgress(), skillFilter, openSkillSheet);
 });
 safetyLink.addEventListener("click", showSafetyNotice);
+todayParts.start.addEventListener("click", startToday);
+todayParts.change.addEventListener("click", openPlanDialog);
+for (const key of ["minutes", "daysPerWeek"]) {
+  planChoices[key].addEventListener("click", (event) => {
+    const button = event.target.closest("[data-value]");
+    if (button) {
+      planDraft = { ...planDraft, [key]: Number(button.dataset.value) };
+      renderPlanChoices();
+    }
+  });
+}
+planChoices.equipment.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-value]");
+  if (!button) return;
+  const item = button.dataset.value;
+  const has = planDraft.equipment.includes(item);
+  planDraft = { ...planDraft, equipment: has ? planDraft.equipment.filter((e) => e !== item) : [...planDraft.equipment, item] };
+  renderPlanChoices();
+});
 startButton.addEventListener("click", startTraining);
 closeTrainingButton.addEventListener("click", closeTraining);
 pauseButton.addEventListener("click", () => {
