@@ -4,24 +4,27 @@ An AI coach that watches your calisthenics form through the camera and gives you
 
 It runs in the browser. There is nothing to install, and **no images or video leave your device**.
 
-**Live demo:** [calisthenics-ai-coach.pages.dev](https://calisthenics-ai-coach.pages.dev) (best on a phone; allow camera access to train). To look around with sample data, open [calisthenics-ai-coach.pages.dev/?demo](https://calisthenics-ai-coach.pages.dev/?demo) or tap "Try it with sample data" on the welcome screen.
+**Live demo:** [calisthenics-ai-coach.pages.dev](https://calisthenics-ai-coach.pages.dev) (best on a phone; allow camera access to train).
 
 <p>
   <img src="docs/screenshots/welcome.jpg" alt="Welcome screen asking for your name" width="200" />
   &nbsp;
-  <img src="docs/screenshots/home.jpg" alt="Home tab with the skill path: completed skills, the next skill marked START and locked skills below" width="200" />
+  <img src="docs/screenshots/home.jpg" alt="Home in Path mode: today's 20 minute session and the way to the free handstand, 4 of 7 steps" width="200" />
   &nbsp;
-  <img src="docs/screenshots/skills.jpg" alt="Skills tab with search, level filter and all skills (now the Training tab)" width="200" />
+  <img src="docs/screenshots/my-skills.jpg" alt="Home in My skills mode: today's L-sit focus session and the followed skills with their steps" width="200" />
 </p>
 <p>
+  <img src="docs/screenshots/training.jpg" alt="Training tab: a 20 minute workout with the skills you can do, and all skills below" width="200" />
+  &nbsp;
   <img src="docs/screenshots/stats.jpg" alt="Stats tab with sets per week split by level and a training calendar" width="200" />
   &nbsp;
-  <img src="docs/screenshots/profile.jpg" alt="Profile with level and overview numbers (older screenshot with goal skill and badges)" width="200" />
-  &nbsp;
-  <img src="docs/screenshots/light.jpg" alt="Home tab in light mode" width="200" />
+  <img src="docs/screenshots/profile.jpg" alt="Profile with level and overview numbers" width="200" />
+</p>
+<p>
+  <img src="docs/screenshots/light.jpg" alt="My skills in light mode" width="200" />
 </p>
 
-<sub>Screenshots show generated sample data for a user called Alex after 11 weeks of training.</sub>
+<sub>Screenshots from the iOS app with generated sample data for a user called Alex after 11 weeks of training. The app itself has no sample data.</sub>
 
 ## Features
 - **Mobile app layout:** welcome screen with your name, a **Home** tab with your path, a **Training** tab (workouts with the skills you can do, and all skills) and a **Profile** tab, switched with a bottom tab bar
@@ -51,7 +54,7 @@ It runs in the browser. There is nothing to install, and **no images or video le
 - **Coach warning** for high-risk skills (hefesto, iron cross, one-arm muscle-up, maltese, victorian)
 - **Progress and weekly streak**, saved on your device and optionally synced with an account
 - **Pause and resume** (the camera turns fully off while paused)
-- **Demo mode** with a sample user (open the app with `?demo`): everything stays in memory, so your own progress is never touched and nothing syncs to an account
+- **Sample data for screenshots:** on the dev server (`npm run dev`), open the app with `?demo` to see a sample user. Everything stays in memory and nothing syncs. The live app and the iOS app have no sample data
 
 ## Status
 | Part | State |

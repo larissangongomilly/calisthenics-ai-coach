@@ -1,4 +1,5 @@
-// Demo mode: open the app with "?demo" to try it with sample data.
+// Demo mode: on the dev server, open the app with "?demo" to see sample data
+// (used for the screenshots; "?demo&shots" also hides the demo banner).
 // Everything happens in memory: the real progress on the device is never
 // read or changed, nothing syncs to an account, and a reload starts over.
 import { createEmptyProgress, recordSet } from "./progress.js";
@@ -6,6 +7,8 @@ import { getSkill } from "./skills.js";
 
 export const DEMO_NAME = "Alex";
 const DEMO_GOAL = "free-handstand";
+const DEMO_FOLLOWED = [DEMO_GOAL, "l-sit", "pull-up"];
+const DEMO_PLAN = { ready: true, minutes: 20, daysPerWeek: 3, equipment: ["bar", "parallettes"], sessions: [] };
 const DAYS = 70; // about 10 weeks of training
 
 export function isDemoUrl(search) {
@@ -87,6 +90,7 @@ export function createDemoProgress(now = new Date()) {
 export function fillDemoStorage(storage, now = new Date()) {
   storage.setItem("userName", DEMO_NAME);
   storage.setItem("progress", JSON.stringify(createDemoProgress(now)));
-  storage.setItem("profileDetails", JSON.stringify({ goalSkill: DEMO_GOAL }));
+  storage.setItem("profileDetails", JSON.stringify({ goalSkill: DEMO_GOAL, followedSkills: DEMO_FOLLOWED }));
+  storage.setItem("plan", JSON.stringify(DEMO_PLAN));
   return storage;
 }

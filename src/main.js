@@ -1998,8 +1998,11 @@ function applySyncedData(merged) {
 
 // The demo never signs in, so sample data can never reach a real account.
 if (DEMO) {
-  document.body.classList.add("is-demo");
-  $("#demo-banner").hidden = false;
+  // "?demo&shots" leaves out the banner, for clean screenshots.
+  if (!new URLSearchParams(location.search).has("shots")) {
+    document.body.classList.add("is-demo");
+    $("#demo-banner").hidden = false;
+  }
 } else {
   initAccount({ readLocal: readLocalData, writeLocal: applySyncedData, confirm: confirmHint });
 }

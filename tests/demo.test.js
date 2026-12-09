@@ -34,9 +34,11 @@ test("the demo storage holds the sample user and works like localStorage", () =>
   const storage = fillDemoStorage(memoryStorage(), NOW);
   assert.equal(storage.getItem("userName"), DEMO_NAME);
   assert.ok(JSON.parse(storage.getItem("progress")).practiceDays.length > 20);
+  assert.equal(JSON.parse(storage.getItem("plan")).ready, true);
+  assert.equal(JSON.parse(storage.getItem("profileDetails")).followedSkills.length, 3);
   storage.removeItem("userName");
   assert.equal(storage.getItem("userName"), null);
-  assert.equal(storage.length, 2);
+  assert.equal(storage.length, 3);
   storage.clear();
   assert.equal(storage.length, 0);
 });

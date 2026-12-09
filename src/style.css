@@ -1881,12 +1881,6 @@ body.is-demo .app {
   padding-top: 32px;
 }
 
-.welcome-demo {
-  line-height: 54px;
-  text-align: center;
-  text-decoration: none;
-}
-
 /* ---------- Training plans ---------- */
 .today-card {
   margin-top: 16px;
