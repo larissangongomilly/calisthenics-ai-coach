@@ -13,7 +13,7 @@ export { STEPS_BEFORE };
 // the way to a goal, but are not offered as a goal of their own.
 export const GOAL_SKILLS = [
   // Level 1–2
-  "push-up", "crow-pose", "tripod-headstand", "forearm-headstand", "pull-up", "bar-dip",
+  "push-up", "frog-stand-straight", "tripod-headstand", "forearm-headstand", "pull-up", "bar-dip",
   // Level 3–4
   "elbow-lever", "l-sit", "free-handstand", "pistol-squat", "dragon-flag", "bar-muscle-up",
   // Level 5–7

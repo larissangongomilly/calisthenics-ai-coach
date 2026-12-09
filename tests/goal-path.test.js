@@ -90,10 +90,10 @@ test("only end goals can be picked, never a step like tucked or assisted", async
   for (const id of GOAL_SKILLS) {
     assert.doesNotMatch(id, /tuck|assisted|wall|one-leg|negative|adv-|straddle/, `${id} is a step, not a goal`);
   }
-  for (const id of ["push-up", "pull-up", "elbow-lever", "dragon-flag", "tripod-headstand", "free-handstand"]) {
+  for (const id of ["push-up", "pull-up", "elbow-lever", "dragon-flag", "tripod-headstand", "free-handstand", "frog-stand-straight"]) {
     assert.ok(isGoalSkill(id), `${id} is a goal`);
   }
-  for (const id of ["wall-handstand", "tuck-dragon-flag", "elbow-lever-assisted", "one-leg-dragon-flag"]) {
+  for (const id of ["wall-handstand", "tuck-dragon-flag", "elbow-lever-assisted", "one-leg-dragon-flag", "crow-pose"]) {
     assert.equal(isGoalSkill(id), false, `${id} is a step`);
   }
 });
