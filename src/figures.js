@@ -214,3 +214,8 @@ export function renderFigure(skillId, color, background) {
 export function hasFigure(skillId) {
   return Boolean(POSES[skillId]);
 }
+
+// The equipment drawn with a skill's figure ("floor", "bar12", "rings44", ...).
+export function getFigureEquipment(skillId) {
+  return POSES[skillId]?.[0] ?? null;
+}
