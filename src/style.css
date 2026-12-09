@@ -48,6 +48,10 @@
   --gloss-surface: linear-gradient(180deg, #1f232c 0%, #171a21 100%);
   --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 26px rgba(0, 0, 0, 0.4);
   --card-border: rgba(255, 255, 255, 0.06);
+  --gloss-input: linear-gradient(180deg, #12151b 0%, #171a21 100%);
+  --input-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+  --sheet-shadow: 0 -12px 32px rgba(0, 0, 0, 0.45);
+  --glow: 0 0 28px rgba(198, 244, 50, 0.25);
   --radius: 20px;
   --tab-height: 68px;
   --safe-top: env(safe-area-inset-top, 0px);
@@ -67,6 +71,10 @@
   --gloss-surface: linear-gradient(180deg, #ffffff 0%, #fafaf6 100%);
   --card-shadow: 0 1px 2px rgba(20, 23, 28, 0.06), 0 8px 22px rgba(20, 23, 28, 0.08);
   --card-border: rgba(20, 23, 28, 0.06);
+  --gloss-input: linear-gradient(180deg, #f3f3ee 0%, #ffffff 100%);
+  --input-shadow: inset 0 2px 3px rgba(20, 23, 28, 0.06);
+  --sheet-shadow: 0 -10px 28px rgba(20, 23, 28, 0.12);
+  --glow: 0 0 22px rgba(111, 138, 30, 0.18);
   --bg: #f4f4ef;
   --surface: #ffffff;
   --surface-2: #ecece6;
@@ -2162,3 +2170,105 @@ body.is-demo .app {
   margin-top: 28px;
 }
 
+/* ---------- Gloss everywhere: the same depth on every screen ---------- */
+.stat-tile,
+.goal-card,
+.toggle-row:not(.toggle-row-flat) {
+  border: 1px solid var(--card-border);
+  background: var(--gloss-surface);
+  box-shadow: var(--card-shadow);
+}
+
+.mini-stat,
+.row-icon,
+.stepper-button,
+.chip,
+.icon-button {
+  border: 1px solid var(--card-border);
+  background: var(--gloss-button);
+  box-shadow: var(--gloss-button-shadow);
+}
+
+.chip.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--glow);
+}
+
+.chip:active,
+.stepper-button:active,
+.icon-button:active {
+  transform: translateY(1px);
+  filter: brightness(0.95);
+}
+
+.text-input {
+  border: 1px solid var(--card-border);
+  background: var(--gloss-input);
+  box-shadow: var(--input-shadow);
+}
+
+.text-input:focus {
+  border-color: var(--accent);
+  box-shadow: var(--input-shadow), 0 0 0 3px var(--accent-soft);
+  outline: none;
+}
+
+.sheet,
+.sheet-actions {
+  background: var(--gloss-surface);
+}
+
+.sheet {
+  box-shadow: var(--sheet-shadow);
+}
+
+.modal {
+  border-color: var(--card-border);
+  box-shadow: var(--card-shadow), 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.tab-bar {
+  border-top-color: var(--card-border);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.tab.is-active svg {
+  filter: drop-shadow(0 0 8px var(--accent-soft));
+}
+
+.toggle {
+  background: var(--gloss-input);
+  box-shadow: var(--input-shadow), inset 0 0 0 1px var(--card-border);
+}
+
+.toggle::after {
+  background: var(--gloss-button);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.toggle:checked {
+  background: var(--gloss-accent);
+  box-shadow: var(--gloss-accent-shadow);
+}
+
+.toggle:checked::after {
+  background: linear-gradient(180deg, #ffffff 0%, #e9ece4 100%);
+}
+
+.camera-box {
+  box-shadow: var(--card-shadow);
+}
+
+.avatar {
+  box-shadow: var(--card-shadow);
+}
+
+.rest-clock,
+.live-count {
+  text-shadow: var(--glow);
+}
+
+.results-badge {
+  box-shadow: var(--gloss-accent-shadow), var(--glow);
+}
