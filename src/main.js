@@ -212,6 +212,7 @@ const pathParts = {
   change: $("#path-change"),
   focus: $("#path-focus"),
 };
+const sheetStart = $("#sheet-start");
 const sheetFocus = $("#sheet-focus");
 const sheetFollow = $("#sheet-follow");
 // Home modes: "path" (levels step by step) or "skills" (My skills)
@@ -1022,6 +1023,8 @@ let sheetSkill = null;
 function openSkillSheet(skill, levelUnlocked, isCurrent = false) {
   sheetSkill = skill;
   fillSkillSheet(sheetParts, skill, levelUnlocked, isCurrent);
+  // A locked skill can't be started: the steps before it come first.
+  sheetStart.hidden = !isSkillUnlocked(loadProgress(), skill.id);
   sheetFocus.hidden = !canFocus(skill.id);
   // Only end goals can be followed; a followed step can still be removed.
   sheetFollow.hidden = !canFocus(skill.id) || (!isGoalSkill(skill.id) && !details.followedSkills.includes(skill.id));
@@ -1054,8 +1057,8 @@ sheet.addEventListener("click", (event) => {
   }
 });
 
-// Free choice: any skill can be trained. Locked levels and
-// coach-only skills show a safety hint first.
+// Any unlocked skill can be trained. Coach-only skills show a safety hint
+// first; locked skills can't be started.
 async function chooseSkill(skill) {
   if (skill.coachRequired) {
     const ok = await confirmHint(
@@ -1068,13 +1071,11 @@ async function chooseSkill(skill) {
   }
 
   if (!isSkillUnlocked(loadProgress(), skill.id)) {
-    const ok = await confirmHint(
-      "Not unlocked yet",
-      `This skill is usually trained after level ${skill.level - 1}. Make sure you have the basics first.`
-    );
-    if (!ok) {
-      return;
-    }
+    await confirmHint("Not unlocked yet", `Complete level ${skill.level - 1} first. Then this skill opens up.`, {
+      ok: "OK",
+      cancel: "Close",
+    });
+    return;
   }
 
   openTraining(skill.id);

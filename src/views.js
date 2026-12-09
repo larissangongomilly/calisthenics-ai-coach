@@ -270,7 +270,7 @@ export function fillSkillSheet(parts, skill, levelUnlocked, isCurrent = false) {
   const levelName = LEVELS.find((l) => l.level === skill.level)?.name ?? "";
   parts.meta.textContent = `Level ${skill.level} · ${levelName} · ${TRACKS[skill.track]}${skill.beta ? " · Beta" : ""}`;
   parts.title.textContent = skill.name;
-  parts.status.textContent = levelUnlocked ? skillStatus(skill) : "Locked · you can still try it";
+  parts.status.textContent = levelUnlocked ? skillStatus(skill) : "Locked · do the steps before it first";
 
   const warnings = [];
   if (skill.coachRequired) {
