@@ -386,6 +386,26 @@
           <p id="voice-note" class="settings-note" role="status" hidden></p>
         </div>
 
+        <section id="reminders-section" hidden>
+          <h2 class="settings-title">Reminders</h2>
+          <div class="settings-card">
+            <label class="toggle-row toggle-row-flat">
+              <span>
+                <span class="toggle-title">Remind me to train</span>
+                <span class="toggle-text">Not on a day you already trained</span>
+              </span>
+              <input id="reminder-toggle" type="checkbox" class="toggle" />
+            </label>
+            <div id="reminder-options">
+              <p class="field-label settings-label">Days</p>
+              <div id="reminder-days" class="weekday-row" role="group" aria-label="Reminder days"></div>
+              <label class="field-label settings-label" for="reminder-time">Time</label>
+              <input id="reminder-time" class="text-input time-input" type="time" step="300" />
+            </div>
+            <p id="reminder-note" class="settings-note" role="status" hidden></p>
+          </div>
+        </section>
+
         <h2 class="settings-title">Help</h2>
         <div class="settings-card">
           <button id="reset-guides" type="button" class="button button-secondary button-block button-first">Guide me into every pose again</button>

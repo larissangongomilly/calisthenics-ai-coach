@@ -1,5 +1,6 @@
 // App settings, stored on the device (like the name and the progress).
 import { REST_LIMITS, SETS_LIMITS, fitsLimits } from "./workout.js";
+import { DEFAULT_REMINDER_DAYS, DEFAULT_REMINDER_TIME, cleanReminderDays, cleanReminderTime } from "./reminders.js";
 
 const SETTINGS_KEY = "settings";
 
@@ -32,6 +33,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
   coachTalk: "full",
   coachVoice: "heart",
   vibration: true,
+  // Reminders (iOS app only, see src/reminders.js)
+  reminders: false,
+  reminderTime: DEFAULT_REMINDER_TIME,
+  reminderDays: DEFAULT_REMINDER_DAYS,
 });
 
 const oneOf = (list, value, fallback) => (list.includes(value) ? value : fallback);
@@ -56,6 +61,9 @@ export function cleanSettings(raw) {
     coachTalk: oneOf(COACH_TALK, data.coachTalk, d.coachTalk),
     coachVoice: oneOf(COACH_VOICES, data.coachVoice, d.coachVoice),
     vibration: bool(data.vibration, d.vibration),
+    reminders: bool(data.reminders, d.reminders),
+    reminderTime: cleanReminderTime(data.reminderTime),
+    reminderDays: cleanReminderDays(data.reminderDays),
   };
 }
 

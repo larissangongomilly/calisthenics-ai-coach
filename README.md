@@ -25,7 +25,8 @@ It runs in the browser. There is nothing to install, and **no images or video le
 
 ## Features
 - **Mobile app layout:** welcome screen with your name, a **Home** tab with your path, a **Training** tab (workouts with the skills you can do, and all skills) and a **Profile** tab, switched with a bottom tab bar
-- **Works offline** once loaded (a native App Store and Play Store version is planned)
+- **Works offline** once loaded
+- **iOS app** (Capacitor, for personal use so far): everything inside the app, works without internet, with **training reminders** on chosen weekdays and time (skipped on days you already trained). See [docs/ios-app.md](docs/ios-app.md)
 - **Workouts with sets and rest:** set your own number of sets (1 to 10) and rest time (15 seconds to 10 minutes, default 3 sets with 1:30 rest); a spoken countdown runs between sets and the next set starts by itself, so you never have to walk to the phone. The screen stays on during the workout
 - **Training plans:** sessions of 10, 15, 20, 30 or 60 minutes with warm-up, skill practice, strength and stretching, made from your unlocked skills and your equipment. A "Today" card on Home shows the next session and how many you did this week; exercises with the same camera view follow each other, and the coach says where to place the phone. With a goal skill, Home shows the way there ("3 of 7 steps") and every session practices the next step. **Focus training** builds a session for one skill only (for example the handstand) from the steps on the way to it. A skill unlocks early once its steps before are completed. Home has two modes: **Path** (step by step through the levels) and **My skills** (up to 3 followed skills with their own way and focus training); both use the same progress. The **Training** tab has workouts of 10 to 60 minutes with warm-up, the skills you can already do (80 % of your best set, short rests) and stretching. See [docs/training-plans.md](docs/training-plans.md)
 - **Stats tab:** sets per week split by level, a training calendar that shows the date and the highest level trained each day, a progress curve per skill with its goal, and personal bests
@@ -38,6 +39,7 @@ It runs in the browser. There is nothing to install, and **no images or video le
   - Training: countdown before each set (off, 3, 5 or 10 s, default 5), guided setup (first time, always or never), strictness (easy, normal or strict)
   - Camera: front or back (also switchable while filming), body lines on the video, mirror the front camera
   - Coach: voice on/off (the phone sets the volume), counts and form tips or counts only, vibration
+  - Reminders (iOS app only): on/off, weekdays and time
   - Help and data: show guides and the safety notice again, reset progress
 - **Times as minutes:seconds** everywhere (for example 1:30)
 - **Live voice and visual feedback** during the exercise (not after it), with a calm, encouraging tone
@@ -58,7 +60,8 @@ It runs in the browser. There is nothing to install, and **no images or video le
 | All other 55 skills | **Beta**: rules follow the [technique guide](docs/technique-guide.md) but are **not tested with real people yet** |
 | Skill path, progress, streak, stats | Working, stored on the device |
 | Optional account and sync | Built (Supabase, EU); needs a Supabase project to run |
-| Native App Store and Play Store app | Planned (Capacitor) |
+| iOS app with reminders | Built (Capacitor), runs in the simulator; installed from Xcode, not in the App Store |
+| Android app, App Store release | Planned |
 
 ## How to run
 You need [Node.js](https://nodejs.org/) 20 or newer.
@@ -74,7 +77,7 @@ Open the address that Vite shows (usually `http://localhost:5173`) and allow cam
 
 **Test on your phone (same Wi-Fi):** run `npm run dev:phone` and open the `Network` address it prints (for example `https://192.168.0.10:5173`) on your phone. The dev server uses a self-signed certificate, so the browser shows a security warning once; accept it to continue. HTTPS is needed because browsers only allow the camera on secure pages.
 
-**Tests:** `npm test` runs the automated tests (Node's built-in test runner, no extra packages). They cover progress and streak rules, level unlocking, the camera rules with simulated poses, the guided setup, the figures, settings, stats, badges, training plans and the account sync (merging progress from several devices).
+**Tests:** `npm test` runs the automated tests (Node's built-in test runner, no extra packages). They cover progress and streak rules, level unlocking, the camera rules with simulated poses, the guided setup, the figures, settings, stats, badges, training plans, reminders and the account sync (merging progress from several devices).
 
 **Accounts (optional):** without the two variables below the app runs fully offline and hides the account section.
 
@@ -86,18 +89,21 @@ Open the address that Vite shows (usually `http://localhost:5173`) and allow cam
 
 **Coach voice:** the recordings in `public/voice/` come from `scripts/make-voice.py` (setup steps at the top of the file). When you change or add a spoken sentence, run it again: it records only the new lines. `npm test` fails while a line has no recording.
 
+**iOS app:** `npm run build:app`, then open `ios/App/App.xcodeproj` in Xcode. See [docs/ios-app.md](docs/ios-app.md).
+
 **App icon:** `node scripts/make-icon.mjs` writes the icon SVGs to `public/icons/`. The PNG sizes were made from them on macOS (`qlmanage -t -s 512`, then `sips -z`).
 
 **Tip:** Place the camera so your whole body is visible. Most skills need a side view; each skill card tells you how to film.
 
 ## Tech stack
 - **Frontend:** Vite and plain JavaScript (ES modules), no framework; mobile-first CSS with dark and light themes built on CSS variables
+- **iOS app:** [Capacitor](https://capacitorjs.com) with the local notifications plugin
 - **Pose detection:** [MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker), running fully on the device
 - **Voice:** the coach's lines are recorded once with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open-weight text-to-speech model (Apache 2.0), in two voices, and played with the Web Audio API; anything without a recording falls back to the Web Speech API
 - **Device:** Screen Wake Lock, vibration
 - **Charts and figures:** hand-written SVG (no chart library)
 - **Account (optional):** [Supabase](https://supabase.com) in the EU: email code sign-in, Postgres with row level security, in-app account deletion
-- **Tests:** Node's built-in test runner, 110 tests
+- **Tests:** Node's built-in test runner, 115 tests
 - **Hosting:** Cloudflare Pages
 
 ## How it works

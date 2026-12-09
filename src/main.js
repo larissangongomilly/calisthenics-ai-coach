@@ -6,7 +6,7 @@ import { getExercise } from "./exercises.js";
 import { createTracker } from "./tracker.js";
 import { createGuide } from "./guide.js";
 import { setVoiceOptions, speak } from "./voice.js";
-import { createEmptyProgress, loadProgress, recordSet, saveProgress } from "./progress.js";
+import { createEmptyProgress, loadProgress, recordSet, saveProgress, toBerlinDay } from "./progress.js";
 import { describeStreak, getStreak } from "./streak.js";
 import { isSkillUnlocked } from "./path.js";
 import { CAMERA_VIEWS, SKILLS, getSkill } from "./skills.js";
@@ -22,10 +22,12 @@ import { resetCloudProgress } from "./cloud.js";
 import { loadSyncState, markChanged, saveSyncState, toCloudProfile } from "./sync.js";
 import { overview } from "./stats.js";
 import { fillSkillSheet, renderLevelChips, renderRoad, renderSkillList } from "./views.js";
-import { buildFocusSession, buildSession, buildWorkout, canFocus, estimateMinutes, focusBlocker, loadPlan, savePlan, sessionsThisWeek } from "./plan.js";
+import { DAY_TYPES, buildFocusSession, buildSession, buildWorkout, canFocus, estimateMinutes, focusBlocker, loadPlan, nextDayType, savePlan, sessionsThisWeek } from "./plan.js";
 import { createPlanSession, describeTarget } from "./plan-session.js";
 import { goalPath } from "./goal-path.js";
 import { suggestedSkill, toggleFollow } from "./my-skills.js";
+import { WEEKDAY_NAMES, toggleReminderDay } from "./reminders.js";
+import { syncReminders } from "./native-reminders.js";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -426,6 +428,7 @@ function renderSkills() {
 
 function showTab(tab) {
   activeTab = tab;
+  refreshReminders();
   if (tab === "home") {
     renderHome();
     showScreen("home"); // starts at the top, with today's session
@@ -867,6 +870,7 @@ function renderSettings() {
     }
   }
   strictnessNote.textContent = STRICTNESS_TEXT[settings.strictness];
+  renderReminders();
   helpSaved.hidden = true;
   voiceNote.hidden = true;
 }
@@ -1282,16 +1286,21 @@ async function startNextSet() {
   startAnalysis();
 }
 
+// The iOS app ships the WASM files and the model inside the app (see
+// vite.config.mjs); the web app loads them from the internet.
+const POSE_FILES = __NATIVE_APP__
+  ? { wasm: "/mediapipe", model: "/mediapipe/pose_landmarker_lite.task" }
+  : {
+      wasm: `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${__MEDIAPIPE_VERSION__}/wasm`,
+      model:
+        "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+    };
+
 async function loadPoseModel() {
-  const vision = await FilesetResolver.forVisionTasks(
-    `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${__MEDIAPIPE_VERSION__}/wasm`
-  );
+  const vision = await FilesetResolver.forVisionTasks(POSE_FILES.wasm);
 
   poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
-    baseOptions: {
-      modelAssetPath:
-        "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
-    },
+    baseOptions: { modelAssetPath: POSE_FILES.model },
     runningMode: "VIDEO",
     numPoses: 1,
   });
@@ -1870,11 +1879,76 @@ resetGuidesButton.addEventListener("click", () => forget(GUIDE_SEEN_KEY));
 resetSafetyButton.addEventListener("click", () => forget(SAFETY_KEY));
 resetProgressButton.addEventListener("click", resetProgress);
 
+// ---------- Reminders (iOS app only) ----------
+
+const reminderParts = {
+  section: $("#reminders-section"),
+  toggle: $("#reminder-toggle"),
+  options: $("#reminder-options"),
+  days: $("#reminder-days"),
+  time: $("#reminder-time"),
+  note: $("#reminder-note"),
+};
+reminderParts.section.hidden = !__NATIVE_APP__;
+// Monday first, like the calendar in the app
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+function renderReminders() {
+  if (!__NATIVE_APP__) return;
+  reminderParts.toggle.checked = settings.reminders;
+  reminderParts.options.hidden = !settings.reminders;
+  reminderParts.time.value = settings.reminderTime;
+  reminderParts.days.innerHTML = WEEK_ORDER.map((day) => {
+    const active = settings.reminderDays.includes(day);
+    return `<button type="button" class="chip${active ? " is-active" : ""}" data-day="${day}" aria-pressed="${active}">${WEEKDAY_NAMES[day]}</button>`;
+  }).join("");
+}
+
+// Plans the reminders of the next two weeks again. `ask` shows the iPhone
+// permission question (only after the user turned reminders on).
+async function refreshReminders({ ask = false } = {}) {
+  if (!__NATIVE_APP__) return;
+  try {
+    const plan = loadPlan();
+    const result = await syncReminders(
+      settings,
+      {
+        trainedToday: loadProgress().practiceDays.includes(toBerlinDay(new Date())),
+        sessionName: plan.ready ? DAY_TYPES[nextDayType(plan)].name : "",
+      },
+      { ask }
+    );
+    reminderParts.note.hidden = result !== "denied";
+    reminderParts.note.textContent =
+      "Notifications are turned off for this app. Turn them on in the iPhone settings under Notifications.";
+  } catch (error) {
+    console.warn("Reminders not scheduled:", error);
+  }
+}
+
+function changeReminders(changes) {
+  changeSettings(changes);
+  refreshReminders({ ask: changes.reminders === true });
+}
+
+reminderParts.toggle.addEventListener("change", () => changeReminders({ reminders: reminderParts.toggle.checked }));
+reminderParts.time.addEventListener("change", () => {
+  if (reminderParts.time.value) changeReminders({ reminderTime: reminderParts.time.value });
+});
+reminderParts.days.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-day]");
+  if (button) changeReminders({ reminderDays: toggleReminderDay(settings.reminderDays, Number(button.dataset.day)) });
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") refreshReminders();
+});
+
 // ---------- Start ----------
 
 // Offline support and model cache for the installed app (see public/sw.js).
 // Not in development, so the dev server always shows fresh files.
-if ("serviceWorker" in navigator && import.meta.env.PROD) {
+// The iOS app has its files inside the app and needs no service worker.
+if ("serviceWorker" in navigator && import.meta.env.PROD && !__NATIVE_APP__) {
   navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((error) => {
     console.warn("Service worker not registered:", error);
   });

@@ -1,0 +1,13 @@
+{
+  "appId": "app.calisthenicscoach.ios",
+  "appName": "Calisthenics Coach",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "never"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#c6f432"
+    }
+  }
+}

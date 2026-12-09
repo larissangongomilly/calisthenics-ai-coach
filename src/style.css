@@ -2272,3 +2272,20 @@ body.is-demo .app {
 .results-badge {
   box-shadow: var(--gloss-accent-shadow), var(--glow);
 }
+
+/* ---------- Reminders (iOS app) ---------- */
+
+.weekday-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.weekday-row .chip {
+  padding-inline: 0;
+  justify-content: center;
+}
+
+.time-input {
+  max-width: 9rem;
+}

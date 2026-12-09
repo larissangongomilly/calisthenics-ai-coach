@@ -8,6 +8,7 @@
     "dev": "vite",
     "dev:phone": "vite --mode phone",
     "build": "vite build",
+    "build:app": "node scripts/fetch-pose-model.mjs && vite build --mode app && cap sync ios",
     "preview": "vite preview"
   },
   "repository": {
@@ -24,10 +25,14 @@
   },
   "homepage": "https://github.com/larissangongomilly/calisthenics-ai-coach#readme",
   "devDependencies": {
+    "@capacitor/cli": "^9.1.1",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "vite": "^8.3.8"
   },
   "dependencies": {
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/ios": "^9.1.1",
+    "@capacitor/local-notifications": "^9.0.0",
     "@mediapipe/tasks-vision": "^1.2.3",
     "@supabase/supabase-js": "2.118.0"
   }
