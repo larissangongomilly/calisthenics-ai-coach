@@ -10,10 +10,13 @@ export const STRICTNESS = ["easy", "normal", "strict"]; // how strict reps and h
 export const COACH_TALK = ["full", "counts"]; // form tips and counts, or counts only
 export const COACH_VOICES = ["heart", "michael"]; // recorded voices (see scripts/make-voice.py)
 export const APPEARANCES = ["system", "dark", "light"]; // follow the phone, or always dark or light
+export const HOME_MODES = ["path", "skills"]; // Home shows the level path or "My skills"
 
 export const DEFAULT_SETTINGS = Object.freeze({
   // Appearance
   appearance: "system",
+  // Home: the path step by step (like Duolingo) or training by skill
+  homeMode: "path",
   // Training
   countdown: 5,
   setupMode: "first", // guide into the position the first time only
@@ -40,6 +43,7 @@ export function cleanSettings(raw) {
   const d = DEFAULT_SETTINGS;
   return {
     appearance: oneOf(APPEARANCES, data.appearance, d.appearance),
+    homeMode: oneOf(HOME_MODES, data.homeMode, d.homeMode),
     countdown: oneOf(COUNTDOWNS, data.countdown, d.countdown),
     setupMode: oneOf(SETUP_MODES, data.setupMode, d.setupMode),
     strictness: oneOf(STRICTNESS, data.strictness, d.strictness),

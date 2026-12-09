@@ -6,7 +6,7 @@
 // - Body data (height, weight, birth year) is health data and never leaves the device.
 import { MAX_HISTORY, cleanProgress } from "./progress.js";
 import { cleanSettings } from "./settings.js";
-import { cleanName } from "./profile.js";
+import { cleanFollowed, cleanName } from "./profile.js";
 
 const SYNC_KEY = "syncState";
 
@@ -53,7 +53,12 @@ export function pickNewer(local, remote) {
 
 // The part of the profile that goes into the account (no body data).
 export function toCloudProfile(name, details) {
-  return { name: cleanName(name), photo: details.photo ?? "", goalSkill: details.goalSkill ?? "" };
+  return {
+    name: cleanName(name),
+    photo: details.photo ?? "",
+    goalSkill: details.goalSkill ?? "",
+    followedSkills: cleanFollowed(details.followedSkills),
+  };
 }
 
 // Combines local and account data.

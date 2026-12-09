@@ -112,7 +112,7 @@ test("a fresh install takes settings and profile from the account", () => {
 
 test("body data never goes into the account", () => {
   const cloud = toCloudProfile("  Alex ", { photo: "", goalSkill: "", heightCm: 170, weightKg: 60, birthYear: 1990 });
-  assert.deepEqual(cloud, { name: "Alex", photo: "", goalSkill: "" });
+  assert.deepEqual(cloud, { name: "Alex", photo: "", goalSkill: "", followedSkills: [] });
 });
 
 test("change times are stored per part", () => {

@@ -12,7 +12,7 @@ test("profile details keep only valid optional values", () => {
     { photo: "javascript:alert(1)", goalSkill: "moon-walk", heightCm: "172", weightKg: 20, birthYear: "abc" },
     known
   );
-  assert.deepEqual(details, { photo: "", goalSkill: "", heightCm: 172, weightKg: null, birthYear: null });
+  assert.deepEqual(details, { photo: "", goalSkill: "", followedSkills: [], heightCm: 172, weightKg: null, birthYear: null });
   assert.equal(cleanDetails({ photo: "data:image/jpeg;base64,AAA" }).photo, "data:image/jpeg;base64,AAA");
 });
 
@@ -20,7 +20,14 @@ test("profile details are saved and loaded", () => {
   const storage = memoryStorage();
   updateDetails({ goalSkill: "pull-up", heightCm: 170 }, known, storage);
   updateDetails({ weightKg: 64.6 }, known, storage);
-  assert.deepEqual(loadDetails(known, storage), { photo: "", goalSkill: "pull-up", heightCm: 170, weightKg: 65, birthYear: null });
+  assert.deepEqual(loadDetails(known, storage), {
+    photo: "",
+    goalSkill: "pull-up",
+    followedSkills: [],
+    heightCm: 170,
+    weightKg: 65,
+    birthYear: null,
+  });
 });
 
 test("initials come from the first two names", () => {

@@ -24,7 +24,7 @@ export function saveName(name, storage = globalThis.localStorage) {
   }
 }
 
-// More about the user, all optional: photo, goal skill and body data.
+// More about the user, all optional: photo, goal skill, followed skills and body data.
 // Body data is health data, so it stays on this device and is never required.
 const DETAILS_KEY = "profileDetails";
 const MAX_PHOTO_LENGTH = 200000; // a small resized JPEG as data URL
@@ -35,7 +35,15 @@ export const BODY_LIMITS = Object.freeze({
   birthYear: { min: 1920, max: 2020 },
 });
 
-const EMPTY_DETAILS = Object.freeze({ photo: "", goalSkill: "", heightCm: null, weightKg: null, birthYear: null });
+export const MAX_FOLLOWED = 3; // skills in "My skills" (see my-skills.js)
+
+const EMPTY_DETAILS = Object.freeze({ photo: "", goalSkill: "", followedSkills: [], heightCm: null, weightKg: null, birthYear: null });
+
+// Known skill ids, no duplicates, at most MAX_FOLLOWED.
+export function cleanFollowed(list, isKnownSkill = () => true) {
+  if (!Array.isArray(list)) return [];
+  return [...new Set(list.filter((id) => typeof id === "string" && isKnownSkill(id)))].slice(0, MAX_FOLLOWED);
+}
 
 function inRange(value, { min, max }) {
   const number = Number(value);
@@ -51,6 +59,7 @@ export function cleanDetails(raw, isKnownSkill = () => true) {
   return {
     photo,
     goalSkill: typeof data.goalSkill === "string" && isKnownSkill(data.goalSkill) ? data.goalSkill : "",
+    followedSkills: cleanFollowed(data.followedSkills, isKnownSkill),
     heightCm: inRange(data.heightCm, BODY_LIMITS.heightCm),
     weightKg: inRange(data.weightKg, BODY_LIMITS.weightKg),
     birthYear: inRange(data.birthYear, BODY_LIMITS.birthYear),
