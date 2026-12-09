@@ -4,6 +4,8 @@
 import { readFileSync } from "node:fs";
 import { describeRest, REST_LIMITS, SETS_LIMITS } from "../src/workout.js";
 import { lineKey, splitSentences } from "../src/voice-lines.js";
+import { DRILLS } from "../src/drills.js";
+import { SKILLS } from "../src/skills.js";
 
 // Files whose sentence strings the coach speaks (cues, setups, guide).
 const SOURCES = ["exercises.js", "setups.js", "guide.js", "tracker.js"];
@@ -20,6 +22,10 @@ const FIXED = [
   "Workout finished.",
   "Skill completed.",
   "Well done.",
+  // Training plans (plan-session.js)
+  "Next up.",
+  "Phone stays where it is.",
+  "Training finished.",
 ];
 
 // Where the setup asks to place the phone (CAMERA_PLACES in setups.js).
@@ -53,6 +59,9 @@ export function collectVoiceLines() {
     ...FIXED,
     ...CAMERA_PLACES.map((place) => `Place your phone ${place}, so it sees you from head to feet.`),
     ...range(1, 100).map(String), // rep counts, countdown
+    ...SKILLS.map((skill) => `${skill.name}.`), // training plans: "Next up. Pike push-up."
+    ...Object.values(DRILLS).flatMap((drill) => [`${drill.name}.`, drill.cue]),
+    ...range(1, 10).map((n) => `${n} ${n === 1 ? "set" : "sets"}.`),
     ...SECONDS.map((s) => `${s} ${s === 1 ? "second" : "seconds"}.`), // hold time, rest callouts, set results
     "Best hold.",
     ...range(SETS_LIMITS.min, SETS_LIMITS.max).flatMap((n) => [`Set ${n}.`, `Set ${n} done.`]),

@@ -46,6 +46,27 @@ test("the coach's sentences are all on the list of recorded lines", () => {
   }
 });
 
+test("training plans only say recorded lines", async () => {
+  const { buildSession, cleanPlan } = await import("../src/plan.js");
+  const { nextUpSentences } = await import("../src/plan-session.js");
+  const { DRILLS } = await import("../src/drills.js");
+  const { createDemoProgress } = await import("../src/demo.js");
+  const keys = new Set(collectVoiceLines().map(lineKey));
+  const texts = ["Training finished. Well done."];
+  for (const minutes of [15, 60]) {
+    const session = buildSession(createDemoProgress(), cleanPlan({ minutes, equipment: ["bar", "parallettes"] }), { dayType: "B" });
+    for (const item of session.items.filter((i) => i.type === "skill")) {
+      texts.push(nextUpSentences(item, false).join(" "), nextUpSentences(item, true).join(" "));
+    }
+  }
+  for (const drill of Object.values(DRILLS)) texts.push(`${drill.name}. ${drill.cue}`);
+  for (const text of texts) {
+    for (const sentence of splitSentences(text)) {
+      assert.ok(keys.has(lineKey(sentence)), `missing line: ${sentence}`);
+    }
+  }
+});
+
 test("every voice has a recording of every line (run scripts/make-voice.py after changing texts)", () => {
   const keys = collectVoiceLines().map(lineKey);
   for (const voice of COACH_VOICES) {
