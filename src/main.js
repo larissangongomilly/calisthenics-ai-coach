@@ -10,7 +10,7 @@ import { createEmptyProgress, loadProgress, recordSet, saveProgress } from "./pr
 import { describeStreak, getStreak } from "./streak.js";
 import { isSkillUnlocked } from "./path.js";
 import { CAMERA_VIEWS, SKILLS, getSkill } from "./skills.js";
-import { BODY_LIMITS, cleanName, initials, loadDetails, loadName, saveName, updateDetails } from "./profile.js";
+import { BODY_LIMITS, MAX_FOLLOWED, cleanName, initials, loadDetails, loadName, saveName, updateDetails } from "./profile.js";
 import { currentLevel, getBadges, goalProgress } from "./badges.js";
 import { getSkillColors, renderFigure } from "./figures.js";
 import { DEFAULT_SETTINGS, guideStartsOn, loadSettings, updateSettings } from "./settings.js";
@@ -25,6 +25,7 @@ import { fillSkillSheet, renderLevelChips, renderRoad, renderSkillList } from ".
 import { buildFocusSession, buildSession, canFocus, focusBlocker, loadPlan, savePlan, sessionsThisWeek } from "./plan.js";
 import { createPlanSession, describeTarget } from "./plan-session.js";
 import { goalPath } from "./goal-path.js";
+import { suggestedSkill, toggleFollow } from "./my-skills.js";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -218,6 +219,25 @@ const pathParts = {
   focus: $("#path-focus"),
 };
 const sheetFocus = $("#sheet-focus");
+const sheetFollow = $("#sheet-follow");
+// Home modes: "path" (levels step by step) or "skills" (My skills)
+const homeParts = {
+  title: $("#home-title"),
+  mode: $("#home-mode"),
+  pathMode: $("#path-mode"),
+  skillsMode: $("#skills-mode"),
+  list: $("#my-skills-list"),
+  count: $("#my-skills-count"),
+  add: $("#add-skill"),
+  today: $("#focus-today"),
+  todayTitle: $("#focus-today-title"),
+  todayText: $("#focus-today-text"),
+  todayWeek: $("#focus-today-week"),
+  todayStart: $("#focus-today-start"),
+  todayChange: $("#focus-today-change"),
+};
+const followDialog = $("#follow-dialog");
+const followSelect = $("#follow-select");
 const sheetFocusNote = $("#sheet-focus-note");
 const planChoices = {
   minutes: $("#plan-minutes"),
@@ -338,9 +358,35 @@ function renderHome() {
   helloText.textContent = userName ? `Hi, ${userName}!` : "Hi!";
   streakCount.textContent = String(streak.weeks);
   streakText.textContent = describeStreak(streak);
+  const mode = settings.homeMode;
+  for (const button of homeParts.mode.querySelectorAll("[data-value]")) {
+    const active = button.dataset.value === mode;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("role", "radio");
+    button.setAttribute("aria-checked", String(active));
+  }
+  homeParts.title.textContent = mode === "skills" ? "Your skills" : "Your path";
+  homeParts.pathMode.hidden = mode !== "path";
+  homeParts.skillsMode.hidden = mode !== "skills";
+  if (mode === "skills") {
+    renderMySkills(progress);
+    return null;
+  }
   renderToday(progress);
   renderGoalPath(progress);
   return renderRoad(road, progress, openSkillSheet);
+}
+
+// Switching the mode only changes the view: both modes use the same progress.
+function changeHomeMode(mode) {
+  if (mode === settings.homeMode) return;
+  // The goal of the path is the first followed skill.
+  if (mode === "skills" && details.followedSkills.length === 0 && details.goalSkill && canFocus(details.goalSkill)) {
+    changeDetails({ followedSkills: [details.goalSkill] });
+  }
+  changeSettings({ homeMode: mode });
+  renderHome();
+  window.scrollTo(0, 0);
 }
 
 function renderSkills() {
@@ -374,6 +420,29 @@ function todaySession(progress = loadProgress()) {
   return buildSession(progress, loadPlan(), { goalSkill: details.goalSkill });
 }
 
+// One dot per step of the way, and the next step below.
+function fillSteps(stepsList, nextText, path) {
+  stepsList.replaceChildren();
+  nextText.replaceChildren();
+  for (const step of path.steps) {
+    const dot = document.createElement("li");
+    dot.className = "path-step";
+    dot.classList.toggle("is-done", step.completed);
+    dot.classList.toggle("is-next", step === path.next);
+    dot.title = step.name;
+    dot.setAttribute("aria-label", `${step.name}: ${step.completed ? "completed" : step === path.next ? "next step" : "open"}`);
+    stepsList.appendChild(dot);
+  }
+  if (path.completed) {
+    nextText.textContent = "Skill completed! Keep it with focus training.";
+  } else {
+    const name = document.createElement("strong");
+    name.textContent = path.next.name;
+    const after = path.nextUnlocked ? "" : ` · unlocks with level ${path.next.level}`;
+    nextText.append("Next step: ", name, after);
+  }
+}
+
 // The way to the goal skill on Home: one dot per step and the next step.
 function renderGoalPath(progress) {
   const path = details.goalSkill ? goalPath(progress, details.goalSkill) : null;
@@ -393,22 +462,9 @@ function renderGoalPath(progress) {
   pathParts.title.textContent = `Your way to the ${path.goal.name}`;
   pathParts.count.textContent = `${path.done} of ${path.total} ${path.total === 1 ? "step" : "steps"}`;
   pathParts.change.textContent = "Change goal";
-  for (const step of path.steps) {
-    const dot = document.createElement("li");
-    dot.className = "path-step";
-    dot.classList.toggle("is-done", step.completed);
-    dot.classList.toggle("is-next", step === path.next);
-    dot.title = step.name;
-    dot.setAttribute("aria-label", `${step.name}: ${step.completed ? "completed" : step === path.next ? "next step" : "open"}`);
-    pathParts.steps.appendChild(dot);
-  }
+  fillSteps(pathParts.steps, pathParts.next, path);
   if (path.completed) {
     pathParts.next.textContent = "Goal reached! Pick your next goal.";
-  } else {
-    const name = document.createElement("strong");
-    name.textContent = path.next.name;
-    const after = path.nextUnlocked ? "" : ` · unlocks with level ${path.next.level}`;
-    pathParts.next.append("Next step: ", name, after);
   }
 }
 
@@ -430,6 +486,110 @@ function renderToday(progress) {
   todayParts.start.textContent = "Start";
   todayParts.change.hidden = false;
 }
+
+// ---------- Mode "My skills" ----------
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function changeFollowed(skillId) {
+  const result = toggleFollow(details.followedSkills, skillId);
+  if (!result.full) {
+    changeDetails({ followedSkills: result.list });
+  }
+  return result;
+}
+
+function mySkillCard(progress, skillId) {
+  const path = goalPath(progress, skillId);
+  const card = element("div", "path-card my-skill");
+  const figure = element("div", "path-figure");
+  const colors = getSkillColors(skillId);
+  figure.innerHTML = renderFigure(skillId, path.completed ? colors.done : colors.bright, "var(--surface)");
+  const body = element("div", "path-body");
+  const steps = element("ol", "path-steps");
+  const next = element("p", "path-next");
+  fillSteps(steps, next, path);
+  body.append(
+    element("p", "today-label", `Level ${path.goal.level}`),
+    element("h2", "path-title", path.goal.name),
+    element("p", "path-count", `${path.done} of ${path.total} ${path.total === 1 ? "step" : "steps"}`),
+    steps,
+    next
+  );
+  const blocker = focusBlocker(progress, loadPlan(), skillId);
+  if (blocker) {
+    body.append(element("p", "path-count", blocker));
+  }
+  const actions = element("div", "today-actions path-actions");
+  const train = element("button", "button button-secondary", "Train");
+  train.type = "button";
+  train.addEventListener("click", () => startFocus(skillId));
+  const remove = element("button", "button button-ghost", "Remove");
+  remove.type = "button";
+  remove.addEventListener("click", () => {
+    changeFollowed(skillId);
+    renderHome();
+  });
+  actions.append(train, remove);
+  card.append(figure, body, actions);
+  return card;
+}
+
+function renderMySkills(progress) {
+  const followed = details.followedSkills;
+  homeParts.count.textContent = `${followed.length} of ${MAX_FOLLOWED}`;
+  homeParts.list.replaceChildren(...followed.map((id) => mySkillCard(progress, id)));
+  if (followed.length === 0) {
+    homeParts.list.append(
+      element("p", "my-skills-empty", "Add the skills you want to learn. Each one gets its own way there and its own focus training.")
+    );
+  }
+  homeParts.add.hidden = followed.length >= MAX_FOLLOWED;
+
+  // Today: the followed skill that was trained the longest time ago.
+  const plan = loadPlan();
+  const trainable = followed.filter((id) => !focusBlocker(progress, plan, id));
+  const todayId = suggestedSkill(progress, trainable);
+  homeParts.today.hidden = followed.length === 0;
+  homeParts.today.dataset.skill = todayId ?? "";
+  if (!todayId) {
+    homeParts.todayTitle.textContent = "No skill can be trained yet";
+    homeParts.todayText.textContent = "Check your equipment in the plan settings, or add another skill.";
+    homeParts.todayWeek.textContent = "";
+    homeParts.todayStart.hidden = true;
+    return;
+  }
+  const session = buildFocusSession(progress, plan, todayId);
+  homeParts.todayStart.hidden = false;
+  homeParts.todayTitle.textContent = `${plan.minutes} min · ${session.name}`;
+  homeParts.todayText.textContent = session.items
+    .filter((item) => item.type === "skill")
+    .map((item) => getSkill(item.id).name)
+    .join(" · ");
+  homeParts.todayWeek.textContent = plan.ready ? `This week: ${sessionsThisWeek(plan)} of ${plan.daysPerWeek} sessions` : "";
+}
+
+function openFollowDialog() {
+  followSelect.replaceChildren(
+    ...SKILLS.filter((skill) => canFocus(skill.id) && !details.followedSkills.includes(skill.id)).map(
+      (skill) => new Option(`Level ${skill.level} · ${skill.name}`, skill.id)
+    )
+  );
+  followDialog.returnValue = "";
+  followDialog.showModal();
+}
+
+followDialog.addEventListener("close", () => {
+  if (followDialog.returnValue === "add" && followSelect.value) {
+    changeFollowed(followSelect.value);
+    renderHome();
+  }
+});
 
 // The plan dialog: minutes, sessions per week and equipment.
 let planDraft = loadPlan();
@@ -655,7 +815,7 @@ function renderProfile() {
 function changeDetails(changes) {
   const result = updateDetails(changes, isKnownSkill);
   details = result.details;
-  if ("photo" in changes || "goalSkill" in changes) {
+  if ("photo" in changes || "goalSkill" in changes || "followedSkills" in changes) {
     markChanged("profile"); // body data is not synced
     requestSync();
   }
@@ -879,6 +1039,8 @@ function openSkillSheet(skill, levelUnlocked, isCurrent = false) {
   sheetSkill = skill;
   fillSkillSheet(sheetParts, skill, levelUnlocked, isCurrent);
   sheetFocus.hidden = !canFocus(skill.id);
+  sheetFollow.hidden = !canFocus(skill.id);
+  sheetFollow.textContent = details.followedSkills.includes(skill.id) ? "Remove from my skills" : "Add to my skills";
   const blocker = loadPlan().ready ? focusBlocker(loadProgress(), loadPlan(), skill.id) : null;
   sheetFocusNote.hidden = !blocker || sheetFocus.hidden;
   sheetFocusNote.textContent = blocker ? `Focus training: ${blocker}` : "";
@@ -891,6 +1053,12 @@ sheet.addEventListener("close", () => {
     chooseSkill(sheetSkill);
   } else if (sheet.returnValue === "focus" && sheetSkill) {
     startFocus(sheetSkill.id);
+  } else if (sheet.returnValue === "follow" && sheetSkill) {
+    const { full } = changeFollowed(sheetSkill.id);
+    if (full) {
+      confirmHint("My skills is full", `You follow ${MAX_FOLLOWED} skills. Remove one on Home first.`, { ok: "OK", cancel: "Close" });
+    }
+    renderHome();
   }
 });
 
@@ -1585,6 +1753,15 @@ todayParts.start.addEventListener("click", startToday);
 todayParts.change.addEventListener("click", openPlanDialog);
 pathParts.change.addEventListener("click", openPlanDialog);
 pathParts.focus.addEventListener("click", () => startFocus(details.goalSkill));
+homeParts.mode.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-value]");
+  if (button) changeHomeMode(button.dataset.value);
+});
+homeParts.add.addEventListener("click", openFollowDialog);
+homeParts.todayStart.addEventListener("click", () => {
+  if (homeParts.today.dataset.skill) startFocus(homeParts.today.dataset.skill);
+});
+homeParts.todayChange.addEventListener("click", openPlanDialog);
 for (const key of ["minutes", "daysPerWeek"]) {
   planChoices[key].addEventListener("click", (event) => {
     const button = event.target.closest("[data-value]");
@@ -1743,7 +1920,10 @@ function applySyncedData(merged) {
     userName = merged.profile.name;
     saveName(userName);
   }
-  details = updateDetails({ photo: merged.profile.photo, goalSkill: merged.profile.goalSkill }, isKnownSkill).details;
+  details = updateDetails(
+    { photo: merged.profile.photo, goalSkill: merged.profile.goalSkill, followedSkills: merged.profile.followedSkills },
+    isKnownSkill
+  ).details;
   saveSyncState({
     settingsChangedAt: merged.settingsChangedAt,
     profileChangedAt: merged.profileChangedAt,

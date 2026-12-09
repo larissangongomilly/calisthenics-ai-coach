@@ -2123,3 +2123,28 @@ body.is-demo .app {
 .chip.is-active {
   box-shadow: 0 0 12px var(--accent-soft);
 }
+
+/* ---------- Home modes: Path and My skills ---------- */
+.home-mode {
+  margin-top: 14px;
+}
+
+.my-skills-title {
+  margin-top: 24px;
+}
+
+.my-skill .path-remove {
+  grid-column: 1 / -1;
+}
+
+.follow-select {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.my-skills-empty {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}

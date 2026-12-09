@@ -79,3 +79,11 @@ No focus session when:
 - the skill needs equipment the user does not have: "Needs a pull-up bar." (the hint opens the plan settings),
 - no step on the way can be trained yet: "Unlocks with level 3." (only the pistol squat for beginners),
 - the skill is coach-only (the button is hidden).
+
+## Home modes: Path and My skills
+Home has a switch at the top. The choice is a setting (`homeMode`, synced with the account).
+
+- **Path** (step by step, like Duolingo): the level path, the "Today" card with the full-body plan (days A, B, C) and the goal card.
+- **My skills** (training by skill): up to 3 followed skills, each with its own way there (dots, next step), "Train" (focus training) and "Remove". The "Today" card suggests a focus session for the followed skill whose way was trained the longest time ago (`suggestedSkill` in `src/my-skills.js`); skills that need missing equipment are left out.
+- Skills are added with "Add a skill" on Home or "Add to my skills" in any skill sheet. The goal of the path becomes the first followed skill when the user opens "My skills" for the first time.
+- **One progress for both modes:** every set is saved once (progress.js) and counts everywhere: path, My skills, stats, streak and badges. Switching the mode only changes the view, so nothing is lost or needs to be copied.

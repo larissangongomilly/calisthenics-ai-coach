@@ -75,7 +75,7 @@
         <header class="app-bar">
           <div>
             <p class="app-bar-hello" id="hello-text"></p>
-            <h1 class="app-bar-title">Your path</h1>
+            <h1 class="app-bar-title" id="home-title">Your path</h1>
           </div>
           <div class="streak-chip" id="streak-chip" title="Weekly streak">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -88,6 +88,30 @@
           </div>
         </header>
         <p class="streak-text" id="streak-text"></p>
+        <div class="segmented home-mode" id="home-mode" role="radiogroup" aria-label="How you train">
+          <button type="button" class="chip" data-value="path">Path</button>
+          <button type="button" class="chip" data-value="skills">My skills</button>
+        </div>
+
+        <!-- Mode "My skills": training by skill -->
+        <div id="skills-mode" hidden>
+          <div id="focus-today" class="today-card">
+            <p class="today-label">Today</p>
+            <h2 id="focus-today-title" class="today-title"></h2>
+            <p id="focus-today-text" class="today-text"></p>
+            <p id="focus-today-week" class="today-week"></p>
+            <div class="today-actions">
+              <button id="focus-today-start" type="button" class="button button-primary">Start</button>
+              <button id="focus-today-change" type="button" class="button button-secondary">Plan settings</button>
+            </div>
+          </div>
+          <h2 class="settings-title my-skills-title">My skills <span id="my-skills-count" class="title-count"></span></h2>
+          <div id="my-skills-list"></div>
+          <button id="add-skill" type="button" class="button button-secondary button-block">Add a skill</button>
+        </div>
+
+        <!-- Mode "Path": step by step through the levels -->
+        <div id="path-mode">
         <div id="today-card" class="today-card">
           <p class="today-label">Today</p>
           <h2 id="today-title" class="today-title"></h2>
@@ -113,6 +137,7 @@
           </div>
         </div>
         <div id="road" class="road"></div>
+        </div>
         <p class="footnote">
           Levels and rules are preliminary and not reviewed by calisthenics experts. Skills marked
           "Beta" are not tested with real people yet.
@@ -633,6 +658,7 @@
         <div class="sheet-actions">
           <button value="start" class="button button-primary button-block">Start training</button>
           <button value="focus" id="sheet-focus" class="button button-secondary button-block">Focus training</button>
+          <button value="follow" id="sheet-follow" class="button button-secondary button-block">Add to my skills</button>
           <p id="sheet-focus-note" class="settings-note sheet-focus-note" hidden></p>
           <button value="cancel" class="button button-ghost button-block">Close</button>
         </div>
@@ -683,6 +709,16 @@
         <select id="plan-goal" class="text-input select-input" aria-label="Goal skill"></select>
         <p class="settings-note">Each session practices the next step on the way to your goal.</p>
         <button value="save" class="button button-primary button-block plan-save">Save plan</button>
+        <button value="cancel" class="button button-secondary button-block">Cancel</button>
+      </form>
+    </dialog>
+
+    <dialog id="follow-dialog" class="modal">
+      <form method="dialog">
+        <h2>Add a skill</h2>
+        <p class="settings-note settings-note-first">Pick a skill to train for. You can follow up to 3.</p>
+        <select id="follow-select" class="text-input select-input follow-select" aria-label="Skill"></select>
+        <button value="add" class="button button-primary button-block plan-save">Add skill</button>
         <button value="cancel" class="button button-secondary button-block">Cancel</button>
       </form>
     </dialog>
