@@ -107,7 +107,10 @@
             <ol id="path-steps" class="path-steps"></ol>
             <p id="path-next" class="path-next"></p>
           </div>
-          <button id="path-change" type="button" class="button button-secondary button-block path-change">Choose a goal</button>
+          <div class="today-actions path-actions">
+            <button id="path-focus" type="button" class="button button-primary">Focus training</button>
+            <button id="path-change" type="button" class="button button-secondary">Choose a goal</button>
+          </div>
         </div>
         <div id="road" class="road"></div>
         <p class="footnote">
@@ -629,6 +632,8 @@
 
         <div class="sheet-actions">
           <button value="start" class="button button-primary button-block">Start training</button>
+          <button value="focus" id="sheet-focus" class="button button-secondary button-block">Focus training</button>
+          <p id="sheet-focus-note" class="settings-note sheet-focus-note" hidden></p>
           <button value="cancel" class="button button-ghost button-block">Close</button>
         </div>
       </form>

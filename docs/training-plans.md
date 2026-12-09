@@ -59,8 +59,23 @@ Rules and numbers live in `src/plan.js` and `src/drills.js`. Not reviewed by cal
 The user picks a goal skill (in the plan settings or on the profile). Home then shows **"Your way to the Free handstand: 3 of 7 steps"**, one dot per step and the next step.
 
 - **Steps:** every skill lists its direct steps before it (`STEPS_BEFORE` in `src/goal-path.js`, common progressions, not reviewed by experts). The way to a goal is the goal, its steps before, their steps before, and so on, sorted by level and path order.
-- **Next step:** the first step that is not completed. If it is in a level that is still locked, Home says "unlocks with level N" and the plan practices the usual skill of the day.
+- **Next step:** the first step that is not completed. A step unlocks early when its steps before are completed (see docs/skill-path.md). If it is still locked (only skills without steps before), Home says "unlocks with level N" and the plan practices the usual skill of the day.
 - **Training plan:** the skill practice block of every session trains the next step, if the user has the equipment for it. Strength and stretching stay as before.
 - **Profile:** the goal card counts the same steps.
 
 Example, free handstand: Classic push-up, Hollow body hold, Tripod headstand (tucked), Pike push-up, Tripod headstand, Wall handstand, Free handstand.
+
+## Focus training (training for one skill)
+A session for one skill, started with "Focus training" on the goal card or in any skill sheet. It uses the minutes and the equipment of the plan and counts for the week. Built by `buildFocusSession` in `src/plan.js`.
+
+| Block | What |
+| --- | --- |
+| Warm-up | as in the plan, shoulders first for pull skills, wrists first for the others |
+| Skill practice | the next step on the way to the skill, with more time than in a normal session (up to 6 sets, 8 in 60 minutes) |
+| Support | the other unlocked steps on the way (open ones first, then completed ones to keep them), then other skills of the same family, then core skills, then, only for beginners with very few skills, other open skills |
+| Stretching | the stretches for the skill first: wrists and shoulders for balance and push, shoulders for pull, hips for core and legs |
+
+No focus session when:
+- the skill needs equipment the user does not have: "Needs a pull-up bar." (the hint opens the plan settings),
+- no step on the way can be trained yet: "Unlocks with level 3." (only the pistol squat for beginners),
+- the skill is coach-only (the button is hidden).

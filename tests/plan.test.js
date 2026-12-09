@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import {
   PLAN_MINUTES,
   addSession,
+  buildFocusSession,
   buildSession,
   cleanPlan,
+  focusBlocker,
   estimateMinutes,
   nextDayType,
   planSkills,
@@ -16,6 +18,7 @@ import { DRILLS } from "../src/drills.js";
 import { createDemoProgress } from "../src/demo.js";
 import { createEmptyProgress } from "../src/progress.js";
 import { getSkill } from "../src/skills.js";
+import { isSkillUnlocked } from "../src/path.js";
 
 const NOW = new Date("2026-12-09T10:00:00Z");
 const ALL_GEAR = ["bar", "parallettes", "rings", "bench"];
@@ -51,13 +54,13 @@ test("a beginner practices the tucked tripod headstand, then the crow on day C",
   assert.equal(skillsOf(buildSession(beginner, plan(), { dayType: "C" }))[0].id, "crow-pose");
 });
 
-test("only skills of unlocked levels, with the user's equipment and without a coach", () => {
+test("only unlocked skills, with the user's equipment and without a coach", () => {
   for (const equipment of [[], ["bar"], ALL_GEAR]) {
     for (const dayType of ["A", "B", "C", "P"]) {
       const session = buildSession(createDemoProgress(NOW), plan({ minutes: 60, equipment }), { dayType });
       for (const item of skillsOf(session)) {
         const skill = getSkill(item.id);
-        assert.ok(skill.level <= 2, `${item.id} is in a locked level`);
+        assert.ok(isSkillUnlocked(createDemoProgress(NOW), item.id), `${item.id} is locked`);
         assert.ok(!skill.coachRequired, item.id);
         const needs = skillNeeds(item.id);
         assert.ok(needs === null || equipment.includes(needs), `${item.id} needs ${needs}`);
@@ -111,4 +114,39 @@ test("targets grow from the best set up to the goal", () => {
 test("plan settings are cleaned", () => {
   const clean = cleanPlan({ minutes: 45, daysPerWeek: 9, equipment: ["bar", "car"], sessions: ["x", "2026-12-01"], ready: "yes" });
   assert.deepEqual(clean, { ready: false, minutes: 15, daysPerWeek: 3, equipment: ["bar"], sessions: ["2026-12-01"] });
+});
+
+test("a focus session practices the next step and supports it with the way there", () => {
+  const session = buildFocusSession(createDemoProgress(NOW), plan({ minutes: 30 }), "free-handstand");
+  assert.equal(session.dayType, "F");
+  assert.equal(session.name, "Free handstand focus");
+  const practice = skillsOf(session).filter((item) => item.block === "skill");
+  assert.deepEqual(practice.map((item) => item.id), ["tripod-headstand"]);
+  const support = skillsOf(session).filter((item) => item.block === "support").map((item) => item.id);
+  assert.equal(support[0], "wall-handstand");
+  assert.ok(support.includes("pike-push-up"));
+  // Handstand work starts the warm-up with the wrists and the stretching with them too.
+  assert.equal(session.items.find((item) => item.block === "warmup" && item.id !== "jumping-jacks").id, "wrist-circles");
+  assert.equal(session.items.find((item) => item.block === "stretch").id, "wrist-stretch");
+});
+
+test("focus sessions fit the chosen minutes", () => {
+  for (const progress of [createEmptyProgress(), createDemoProgress(NOW)]) {
+    for (const goal of ["free-handstand", "crow-pose", "bar-muscle-up", "front-lever", "l-sit"]) {
+      for (const minutes of PLAN_MINUTES) {
+        const session = buildFocusSession(progress, plan({ minutes, equipment: ALL_GEAR }), goal);
+        const estimate = estimateMinutes(session);
+        assert.ok(estimate >= minutes * 0.8 && estimate <= minutes + 1, `${goal}, ${minutes} min: ${estimate} min`);
+      }
+    }
+  }
+});
+
+test("a focus session needs the skill's equipment and a step that can be trained", () => {
+  const floor = plan();
+  assert.equal(focusBlocker(createEmptyProgress(), floor, "front-lever"), "Needs a pull-up bar.");
+  assert.equal(buildFocusSession(createEmptyProgress(), floor, "front-lever"), null);
+  assert.equal(focusBlocker(createEmptyProgress(), floor, "pistol-squat"), "Unlocks with level 3.");
+  assert.equal(focusBlocker(createEmptyProgress(), floor, "iron-cross"), "Only with a qualified coach.");
+  assert.equal(focusBlocker(createEmptyProgress(), floor, "free-handstand"), null);
 });

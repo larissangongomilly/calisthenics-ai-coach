@@ -27,7 +27,7 @@ It runs in the browser. There is nothing to install, and **no images or video le
 - **Mobile app layout:** welcome screen with your name, a **Home** tab with your path, a **Skills** tab for free training and a **Profile** tab, switched with a bottom tab bar
 - **Works offline** once loaded (a native App Store and Play Store version is planned)
 - **Workouts with sets and rest:** set your own number of sets (1 to 10) and rest time (15 seconds to 10 minutes, default 3 sets with 1:30 rest); a spoken countdown runs between sets and the next set starts by itself, so you never have to walk to the phone. The screen stays on during the workout
-- **Training plans:** sessions of 10, 15, 20, 30 or 60 minutes with warm-up, skill practice, strength and stretching, made from your unlocked skills and your equipment. A "Today" card on Home shows the next session and how many you did this week; exercises with the same camera view follow each other, and the coach says where to place the phone. With a goal skill, Home shows the way there ("3 of 7 steps") and every session practices the next step. See [docs/training-plans.md](docs/training-plans.md)
+- **Training plans:** sessions of 10, 15, 20, 30 or 60 minutes with warm-up, skill practice, strength and stretching, made from your unlocked skills and your equipment. A "Today" card on Home shows the next session and how many you did this week; exercises with the same camera view follow each other, and the coach says where to place the phone. With a goal skill, Home shows the way there ("3 of 7 steps") and every session practices the next step. **Focus training** builds a session for one skill only (for example the handstand) from the steps on the way to it. A skill unlocks early once its steps before are completed. See [docs/training-plans.md](docs/training-plans.md)
 - **Stats tab:** sets per week split by level, a training calendar that shows the date and the highest level trained each day, a progress curve per skill with its goal, and personal bests
 - **Guided setup for every skill:** the coach talks you into the starting position step by step, from placing the camera to the first hold
 - **Profile:** photo, current level, overview (skills completed, week streak, training days, total reps), a goal skill with the way there, badges, and optional body data
@@ -97,7 +97,7 @@ Open the address that Vite shows (usually `http://localhost:5173`) and allow cam
 - **Device:** Screen Wake Lock, vibration
 - **Charts and figures:** hand-written SVG (no chart library)
 - **Account (optional):** [Supabase](https://supabase.com) in the EU: email code sign-in, Postgres with row level security, in-app account deletion
-- **Tests:** Node's built-in test runner, 101 tests
+- **Tests:** Node's built-in test runner, 104 tests
 - **Hosting:** Cloudflare Pages
 
 ## How it works

@@ -8,7 +8,7 @@ import { createGuide } from "./guide.js";
 import { setVoiceOptions, speak } from "./voice.js";
 import { createEmptyProgress, loadProgress, recordSet, saveProgress } from "./progress.js";
 import { describeStreak, getStreak } from "./streak.js";
-import { isLevelUnlocked } from "./path.js";
+import { isSkillUnlocked } from "./path.js";
 import { CAMERA_VIEWS, SKILLS, getSkill } from "./skills.js";
 import { BODY_LIMITS, cleanName, initials, loadDetails, loadName, saveName, updateDetails } from "./profile.js";
 import { currentLevel, getBadges, goalProgress } from "./badges.js";
@@ -22,7 +22,7 @@ import { resetCloudProgress } from "./cloud.js";
 import { loadSyncState, markChanged, saveSyncState, toCloudProfile } from "./sync.js";
 import { overview } from "./stats.js";
 import { fillSkillSheet, renderLevelChips, renderRoad, renderSkillList } from "./views.js";
-import { buildSession, loadPlan, savePlan, sessionsThisWeek } from "./plan.js";
+import { buildFocusSession, buildSession, canFocus, focusBlocker, loadPlan, savePlan, sessionsThisWeek } from "./plan.js";
 import { createPlanSession, describeTarget } from "./plan-session.js";
 import { goalPath } from "./goal-path.js";
 
@@ -215,7 +215,10 @@ const pathParts = {
   steps: $("#path-steps"),
   next: $("#path-next"),
   change: $("#path-change"),
+  focus: $("#path-focus"),
 };
+const sheetFocus = $("#sheet-focus");
+const sheetFocusNote = $("#sheet-focus-note");
 const planChoices = {
   minutes: $("#plan-minutes"),
   daysPerWeek: $("#plan-days"),
@@ -381,8 +384,10 @@ function renderGoalPath(progress) {
     pathParts.title.textContent = "Pick a goal skill";
     pathParts.count.textContent = "Your training plan then practices the steps on the way to it.";
     pathParts.change.textContent = "Choose a goal";
+    pathParts.focus.hidden = true;
     return;
   }
+  pathParts.focus.hidden = !canFocus(path.goal.id);
   const colors = getSkillColors(path.goal.id);
   pathParts.figure.innerHTML = renderFigure(path.goal.id, path.completed ? colors.done : colors.bright, "var(--surface)");
   pathParts.title.textContent = `Your way to the ${path.goal.name}`;
@@ -473,6 +478,27 @@ function openPlanDialog() {
     planDialog.returnValue = "";
     planDialog.showModal();
   });
+}
+
+// A session for one skill (Home goal card or skill sheet).
+async function startFocus(skillId) {
+  if (!loadPlan().ready && !(await openPlanDialog())) {
+    return;
+  }
+  const progress = loadProgress();
+  const plan = loadPlan();
+  const blocker = focusBlocker(progress, plan, skillId);
+  if (blocker) {
+    const change = await confirmHint(`${getSkill(skillId).name} focus`, `${blocker} Change your equipment in the plan settings if you have it.`, {
+      ok: "Plan settings",
+      cancel: "Close",
+    });
+    if (change && (await openPlanDialog()) && !focusBlocker(loadProgress(), loadPlan(), skillId)) {
+      planSession.open(buildFocusSession(loadProgress(), loadPlan(), skillId));
+    }
+    return;
+  }
+  planSession.open(buildFocusSession(progress, plan, skillId));
 }
 
 async function startToday() {
@@ -852,6 +878,10 @@ let sheetSkill = null;
 function openSkillSheet(skill, levelUnlocked, isCurrent = false) {
   sheetSkill = skill;
   fillSkillSheet(sheetParts, skill, levelUnlocked, isCurrent);
+  sheetFocus.hidden = !canFocus(skill.id);
+  const blocker = loadPlan().ready ? focusBlocker(loadProgress(), loadPlan(), skill.id) : null;
+  sheetFocusNote.hidden = !blocker || sheetFocus.hidden;
+  sheetFocusNote.textContent = blocker ? `Focus training: ${blocker}` : "";
   sheet.returnValue = "";
   sheet.showModal();
 }
@@ -859,6 +889,8 @@ function openSkillSheet(skill, levelUnlocked, isCurrent = false) {
 sheet.addEventListener("close", () => {
   if (sheet.returnValue === "start" && sheetSkill) {
     chooseSkill(sheetSkill);
+  } else if (sheet.returnValue === "focus" && sheetSkill) {
+    startFocus(sheetSkill.id);
   }
 });
 
@@ -882,7 +914,7 @@ async function chooseSkill(skill) {
     }
   }
 
-  if (!isLevelUnlocked(loadProgress(), skill.level)) {
+  if (!isSkillUnlocked(loadProgress(), skill.id)) {
     const ok = await confirmHint(
       "Not unlocked yet",
       `This skill is usually trained after level ${skill.level - 1}. Make sure you have the basics first.`
@@ -1552,6 +1584,7 @@ safetyLink.addEventListener("click", showSafetyNotice);
 todayParts.start.addEventListener("click", startToday);
 todayParts.change.addEventListener("click", openPlanDialog);
 pathParts.change.addEventListener("click", openPlanDialog);
+pathParts.focus.addEventListener("click", () => startFocus(details.goalSkill));
 for (const key of ["minutes", "daysPerWeek"]) {
   planChoices[key].addEventListener("click", (event) => {
     const button = event.target.closest("[data-value]");

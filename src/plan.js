@@ -188,6 +188,63 @@ function drillsFor(order, seconds) {
   return items;
 }
 
+// The skill practice item: as many sets as fit into the block (2 to maxSets).
+function practiceItem(skill, target, seconds, restSeconds, maxSets) {
+  let sets = 2;
+  while (sets < maxSets && exerciseSeconds(skill, target, sets + 1, restSeconds) <= seconds) {
+    sets += 1;
+  }
+  return { type: "skill", id: skill.id, sets, target, restSeconds, block: "skill" };
+}
+
+// Fills a block with exercises in the order of the candidates. When time is
+// left (few skills unlocked yet), the exercises get more sets, up to 5.
+function fillBlock(candidates, seconds, { sets, restSeconds, targetOf, block }) {
+  const items = [];
+  const cost = (item) => exerciseSeconds(getSkill(item.id), item.target, item.sets, restSeconds) + restSeconds;
+  const used = () => items.reduce((sum, item) => sum + cost(item), 0);
+  for (const skill of new Set(candidates)) {
+    const item = { type: "skill", id: skill.id, sets, target: targetOf(skill), restSeconds, block };
+    if (items.length === 0 || used() + cost(item) <= seconds) {
+      items.push(item);
+    }
+  }
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const item of items) {
+      const bigger = { ...item, sets: item.sets + 1 };
+      if (bigger.sets <= 5 && used() - cost(item) + cost(bigger) <= seconds) {
+        item.sets += 1;
+        grew = true;
+      }
+    }
+  }
+  return items;
+}
+
+// Fewer camera moves: start with the camera view of the skill practice, then group by view.
+function groupByCamera(firstItem, items) {
+  const views = firstItem ? [getSkill(firstItem.id).camera] : [];
+  for (const item of items) {
+    const view = getSkill(item.id).camera;
+    if (!views.includes(view)) views.push(view);
+  }
+  return [...items].sort((a, b) => views.indexOf(getSkill(a.id).camera) - views.indexOf(getSkill(b.id).camera));
+}
+
+function sessionShape(minutes) {
+  const [warmMin, skillMin, strengthMin, stretchMin] = BLOCKS[minutes];
+  return {
+    warmMin,
+    skillMin,
+    strengthMin,
+    stretchMin,
+    sets: minutes <= 15 ? 2 : 3,
+    restSeconds: minutes <= 15 ? 45 : minutes <= 30 ? 60 : 90,
+    maxSets: minutes >= 60 ? 8 : 6,
+  };
+}
+
 // Builds today's session.
 // progress: see progress.js. plan: see cleanPlan. goalSkill: the profile's goal (optional).
 // Returns { dayType, name, minutes, items }, items in the order they run:
@@ -195,13 +252,11 @@ function drillsFor(order, seconds) {
 //   { type: "skill", id, sets, target, restSeconds, block }
 export function buildSession(progress, plan, { goalSkill = null, dayType = nextDayType(plan) } = {}) {
   const day = DAY_TYPES[dayType];
-  const [warmMin, skillMin, strengthMin, stretchMin] = BLOCKS[plan.minutes];
-  const sets = plan.minutes <= 15 ? 2 : 3;
-  const restSeconds = plan.minutes <= 15 ? 45 : plan.minutes <= 30 ? 60 : 90;
+  const { warmMin, skillMin, strengthMin, stretchMin, sets, restSeconds, maxSets } = sessionShape(plan.minutes);
 
-  // Skills the user can train today: unlocked levels, right equipment.
+  // Skills the user can train today: unlocked (see path.js), right equipment.
   const path = getSkillPath(progress);
-  const unlocked = path.filter((level) => level.unlocked).flatMap((level) => level.skills);
+  const unlocked = path.flatMap((level) => level.skills).filter((skill) => skill.unlocked);
   const available = unlocked.filter((skill) => canDo(skill, plan.equipment));
   const entryOf = (skill) => progress.skills[skill.id];
   const open = (skill) => !entryOf(skill)?.completedAt;
@@ -221,16 +276,9 @@ export function buildSession(progress, plan, { goalSkill = null, dayType = nextD
   const items = drillsFor(day.skill === "pull" ? WARMUP_ORDER.shouldersFirst : WARMUP_ORDER.wristsFirst, warmMin * 60)
     .map((item) => ({ ...item, block: "warmup" }));
 
-  const skillItems = [];
-  if (focus && skillMin > 0) {
-    const target = targetFor(focus, entryOf(focus));
-    let focusSets = 2;
-    const maxSets = plan.minutes >= 60 ? 8 : 6;
-    while (focusSets < maxSets && exerciseSeconds(focus, target, focusSets + 1, restSeconds) <= skillMin * 60) {
-      focusSets += 1;
-    }
-    skillItems.push({ type: "skill", id: focus.id, sets: focusSets, target, restSeconds, block: "skill" });
-  }
+  const skillItems = focus && skillMin > 0
+    ? [practiceItem(focus, targetFor(focus, entryOf(focus)), skillMin * 60, restSeconds, maxSets)]
+    : [];
 
   // Strength: open skills of the day's families first (easiest first), then
   // completed ones (hardest first), then skills of other families.
@@ -245,37 +293,10 @@ export function buildSession(progress, plan, { goalSkill = null, dayType = nextD
     ...otherSkills.filter(open),
     ...otherSkills.filter((skill) => !open(skill)).reverse(),
   ];
-  const budget = strengthMin * 60;
-  const strength = [];
-  const cost = (item) => exerciseSeconds(getSkill(item.id), item.target, item.sets, restSeconds) + restSeconds;
-  const used = () => strength.reduce((sum, item) => sum + cost(item), 0);
-  for (const skill of new Set(candidates)) {
-    const item = { type: "skill", id: skill.id, sets, target: targetFor(skill, entryOf(skill)), restSeconds, block: "strength" };
-    if (strength.length === 0 || used() + cost(item) <= budget) {
-      strength.push(item);
-    }
-  }
-  // Time left (few skills unlocked yet): more sets, up to 5 per exercise.
-  for (let grew = true; grew; ) {
-    grew = false;
-    for (const item of strength) {
-      const bigger = { ...item, sets: item.sets + 1 };
-      if (bigger.sets <= 5 && used() - cost(item) + cost(bigger) <= budget) {
-        item.sets += 1;
-        grew = true;
-      }
-    }
-  }
-
-  // Fewer camera moves: start with the camera view of the skill practice, then group by view.
-  const views = [];
-  const firstView = skillItems[0] ? getSkill(skillItems[0].id).camera : null;
-  if (firstView) views.push(firstView);
-  for (const item of strength) {
-    const view = getSkill(item.id).camera;
-    if (!views.includes(view)) views.push(view);
-  }
-  strength.sort((a, b) => views.indexOf(getSkill(a.id).camera) - views.indexOf(getSkill(b.id).camera));
+  const strength = groupByCamera(
+    skillItems[0],
+    fillBlock(candidates, strengthMin * 60, { sets, restSeconds, targetOf: (skill) => targetFor(skill, entryOf(skill)), block: "strength" })
+  );
 
   const stretches = drillsFor(STRETCH_ORDER, stretchMin * 60).map((item) => ({ ...item, block: "stretch" }));
 
@@ -304,4 +325,108 @@ export function estimateMinutes(session) {
 // Every skill the plans can use (for tests and the voice lines).
 export function planSkills() {
   return SKILLS.filter((skill) => familyOf(skill.id));
+}
+
+// ---------- Focus sessions: training for one skill ----------
+
+// Stretches that come first in a focus session, by the family of the skill.
+const FOCUS_STRETCH = {
+  balance: ["wrist-stretch", "shoulder-stretch", "pike-stretch"],
+  push: ["wrist-stretch", "shoulder-stretch", "cobra"],
+  pull: ["shoulder-stretch", "childs-pose", "cobra"],
+  core: ["cobra", "hip-flexor-stretch", "pike-stretch"],
+  legs: ["hip-flexor-stretch", "pike-stretch", "deep-breaths"],
+};
+
+// Skills a focus session can use: not coach-only, with camera rules and the
+// right equipment. The family does not matter here.
+function canTrain(skill, equipment) {
+  if (skill.coachRequired || !skill.evaluable) return false;
+  const needs = skillNeeds(skill.id);
+  return needs === null || equipment.includes(needs);
+}
+
+// True when a focus session can be built for the skill (shows the button).
+export function canFocus(skillId) {
+  const skill = getSkill(skillId);
+  return Boolean(skill) && !skill.coachRequired && skill.evaluable;
+}
+
+const EQUIPMENT_NAMES = { bar: "a pull-up bar", parallettes: "parallettes or dip bars", rings: "rings", bench: "a bench", pole: "a pole" };
+
+// Why no focus session can be built for the skill, or null when it can:
+// "Needs a pull-up bar." / "Unlocks with level 3."
+export function focusBlocker(progress, plan, skillId) {
+  if (!canFocus(skillId)) return "Only with a qualified coach.";
+  const needs = skillNeeds(skillId);
+  if (needs && !plan.equipment.includes(needs)) return `Needs ${EQUIPMENT_NAMES[needs] ?? needs}.`;
+  const path = goalPath(progress, skillId);
+  if (!path.steps.some((step) => step.unlocked && canTrain(step, plan.equipment))) {
+    return `Unlocks with level ${path.goal.level}.`;
+  }
+  return null;
+}
+
+// A session for one skill (see docs/training-plans.md):
+//   skill practice: the next step on the way to the skill,
+//   support: the other unlocked steps on the way (open ones first, then
+//     completed ones to keep them), then other skills of the same family,
+//   warm-up and stretching chosen for the skill.
+// Returns null when no step can be trained yet, or when the skill needs
+// equipment the user does not have (see focusBlocker for the reason).
+export function buildFocusSession(progress, plan, skillId) {
+  const path = goalPath(progress, skillId);
+  if (!path || focusBlocker(progress, plan, skillId)) return null;
+  const { warmMin, skillMin, strengthMin, stretchMin, sets, restSeconds, maxSets } = sessionShape(plan.minutes);
+  const entryOf = (skill) => progress.skills[skill.id];
+  const targetOf = (skill) => targetFor(skill, entryOf(skill));
+  const trainable = (skill) => skill.unlocked && canTrain(skill, plan.equipment);
+
+  const steps = path.steps.filter(trainable);
+  if (steps.length === 0) return null;
+  const openSteps = steps.filter((step) => !step.completed);
+  // The next step, else the first open one that can be trained, else the goal itself (done: keep it).
+  const main = (path.next && trainable(path.next) ? path.next : openSteps[0]) ?? steps.at(-1);
+
+  const family = familyOf(skillId);
+  const onPath = (skill) => path.steps.some((step) => step.id === skill.id);
+  const others = getSkillPath(progress)
+    .flatMap((level) => level.skills)
+    .filter((skill) => trainable(skill) && familyOf(skill.id) && !onPath(skill));
+  const sameFamily = others.filter((skill) => familyOf(skill.id) === family);
+  const core = others.filter((skill) => familyOf(skill.id) === "core" && family !== "core");
+  const support = [
+    ...openSteps,
+    ...steps.filter((step) => step.completed).reverse(),
+    ...sameFamily.filter((skill) => !skill.completed),
+    ...sameFamily.filter((skill) => skill.completed).reverse(),
+    ...core, // body tension helps every skill; only used when time is left
+    ...others.filter((skill) => !skill.completed), // last resort for beginners, so the time fits
+  ].filter((skill) => skill.id !== main.id);
+
+  // The skill block is bigger than in a normal session: the focus is the point.
+  const blockSeconds = (skillMin + strengthMin) * 60;
+  const practice = practiceItem(main, targetOf(main), (skillMin + Math.round(strengthMin / 3)) * 60 || 4 * 60, restSeconds, maxSets);
+  const practiceSeconds = exerciseSeconds(main, practice.target, practice.sets, restSeconds) + restSeconds;
+  const supportSeconds = blockSeconds - practiceSeconds;
+  const supportItems =
+    supportSeconds > 60 && support.length > 0
+      ? groupByCamera(practice, fillBlock(support, supportSeconds, { sets, restSeconds, targetOf, block: "support" }))
+      : [];
+
+  const warmOrder = family === "pull" ? WARMUP_ORDER.shouldersFirst : WARMUP_ORDER.wristsFirst;
+  const stretchFirst = FOCUS_STRETCH[family] ?? [];
+  const stretchOrder = [...stretchFirst, ...STRETCH_ORDER.filter((id) => !stretchFirst.includes(id))];
+  return {
+    dayType: "F",
+    focusSkill: skillId,
+    name: `${path.goal.name} focus`,
+    minutes: plan.minutes,
+    items: [
+      ...drillsFor(warmOrder, warmMin * 60).map((item) => ({ ...item, block: "warmup" })),
+      practice,
+      ...supportItems,
+      ...drillsFor(stretchOrder, stretchMin * 60).map((item) => ({ ...item, block: "stretch" })),
+    ],
+  };
 }
