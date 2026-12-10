@@ -2088,6 +2088,103 @@ body.is-demo .app {
   color: var(--text);
 }
 
+/* Tap a goal card to see every step as a small figure */
+.path-body.is-tappable {
+  cursor: pointer;
+}
+
+.path-show {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.path-show::after {
+  content: " ›";
+}
+
+.path-show[aria-expanded="true"]::after {
+  content: " ‹";
+}
+
+.step-strip {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  margin: 12px -18px 0;
+  padding: 2px 18px 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.step-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.step-strip[hidden] {
+  display: none;
+}
+
+.step-strip-item {
+  position: relative;
+  flex: 0 0 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+
+.step-strip-item.is-next {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.step-strip-figure {
+  display: block;
+  width: 56px;
+  height: 56px;
+}
+
+.step-strip-figure svg {
+  width: 100%;
+  height: 100%;
+}
+
+.step-strip-name {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.step-strip-item.is-locked .step-strip-name {
+  color: var(--muted);
+}
+
+.step-strip-check {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .path-actions {
   grid-column: 1 / -1;
   margin-top: 10px;

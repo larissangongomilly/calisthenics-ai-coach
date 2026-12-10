@@ -12,7 +12,7 @@ import { isSkillUnlocked } from "./path.js";
 import { CAMERA_VIEWS, SKILLS, getSkill } from "./skills.js";
 import { BODY_LIMITS, MAX_FOLLOWED, cleanName, initials, loadDetails, loadName, saveName, updateDetails } from "./profile.js";
 import { currentLevel } from "./badges.js";
-import { getSkillColors, renderFigure } from "./figures.js";
+import { STATE_COLORS, getSkillColors, renderFigure } from "./figures.js";
 import { DEFAULT_SETTINGS, guideStartsOn, loadSettings, updateSettings } from "./settings.js";
 import { applyTheme, watchSystemTheme } from "./theme.js";
 import { REST_CALLOUTS, REST_LIMITS, SETS_LIMITS, createWorkout, describeRest, formatClock, stepValue } from "./workout.js";
@@ -211,6 +211,10 @@ const pathParts = {
   next: $("#path-next"),
   change: $("#path-change"),
   focus: $("#path-focus"),
+  show: $("#path-show"),
+  card: $("#path-card"),
+  body: $("#path-card .path-body"),
+  strip: $("#path-strip"),
 };
 const sheetStart = $("#sheet-start");
 const sheetFocus = $("#sheet-focus");
@@ -474,6 +478,57 @@ function fillSteps(stepsList, nextText, path) {
   }
 }
 
+// All steps of the way as small figures, side by side: completed and open
+// steps in their level color, locked steps in gray. Tapping one opens it.
+const expandedWays = new Set(); // goal ids whose steps are shown
+
+function fillStepStrip(strip, path) {
+  strip.replaceChildren();
+  for (const step of path.steps) {
+    const colors = getSkillColors(step.id);
+    const color = step.completed ? colors.done : step.unlocked ? colors.bright : STATE_COLORS.locked;
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "step-strip-item";
+    item.classList.toggle("is-locked", !step.unlocked);
+    item.classList.toggle("is-next", step === path.next);
+    const state = step.completed ? "completed" : step.unlocked ? "open" : "locked";
+    item.setAttribute("aria-label", `${step.name}: ${state}`);
+    const figure = element("span", "step-strip-figure");
+    figure.innerHTML = renderFigure(step.id, color, "var(--surface)");
+    item.append(figure, element("span", "step-strip-name", step.name));
+    if (step.completed) item.append(element("span", "step-strip-check", "✓"));
+    item.addEventListener("click", (event) => {
+      event.stopPropagation();
+      openSkillSheet(step, step.unlocked, step === path.next);
+    });
+    strip.appendChild(item);
+  }
+}
+
+// Shows or hides the steps of a goal card. The whole card body toggles it.
+function setupStepToggle(card, body, button, strip, goalId) {
+  const update = () => {
+    const open = expandedWays.has(goalId);
+    strip.hidden = !open;
+    button.textContent = open ? "Hide steps" : "Show all steps";
+    button.setAttribute("aria-expanded", String(open));
+  };
+  const toggle = () => {
+    if (expandedWays.has(goalId)) expandedWays.delete(goalId);
+    else expandedWays.add(goalId);
+    update();
+  };
+  button.hidden = false;
+  button.onclick = (event) => {
+    event.stopPropagation();
+    toggle();
+  };
+  body.onclick = toggle;
+  body.classList.add("is-tappable");
+  update();
+}
+
 // The way to the goal skill on Home: one dot per step and the next step.
 function renderGoalPath(progress) {
   const path = details.goalSkill ? goalPath(progress, details.goalSkill) : null;
@@ -485,6 +540,10 @@ function renderGoalPath(progress) {
     pathParts.count.textContent = "Your training plan then practices the steps on the way to it.";
     pathParts.change.textContent = "Choose a goal";
     pathParts.focus.hidden = true;
+    pathParts.show.hidden = true;
+    pathParts.strip.hidden = true;
+    pathParts.body.onclick = null;
+    pathParts.body.classList.remove("is-tappable");
     return;
   }
   pathParts.focus.hidden = !canFocus(path.goal.id);
@@ -494,6 +553,8 @@ function renderGoalPath(progress) {
   pathParts.count.textContent = `${path.done} of ${path.total} ${path.total === 1 ? "step" : "steps"}`;
   pathParts.change.textContent = "Change goal";
   fillSteps(pathParts.steps, pathParts.next, path);
+  fillStepStrip(pathParts.strip, path);
+  setupStepToggle(pathParts.card, pathParts.body, pathParts.show, pathParts.strip, path.goal.id);
   if (path.completed) {
     pathParts.next.textContent = "Goal reached! Pick your next goal.";
   }
@@ -552,6 +613,11 @@ function mySkillCard(progress, skillId) {
     steps,
     next
   );
+  const show = element("button", "path-show", "Show all steps");
+  show.type = "button";
+  body.append(show);
+  const strip = element("div", "step-strip");
+  fillStepStrip(strip, path);
   const blocker = focusBlocker(progress, loadPlan(), skillId);
   if (blocker) {
     body.append(element("p", "path-count", blocker));
@@ -567,7 +633,8 @@ function mySkillCard(progress, skillId) {
     renderHome();
   });
   actions.append(train, remove);
-  card.append(figure, body, actions);
+  card.append(figure, body, strip, actions);
+  setupStepToggle(card, body, show, strip, skillId);
   return card;
 }
 
